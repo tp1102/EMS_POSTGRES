@@ -1,0 +1,47 @@
+<link rel="stylesheet" href="/public/css/scoring.css">
+<script src="/public/lib/xlsx.full.min.js"></script>
+<script src="/public/function/EMS-ChamDiem.js" defer></script>
+
+<div class="ems-scoring">
+    <div class="ems-topbar">
+        <div class="ems-title">
+            <h2>Chấm điểm tuần</h2>
+            <div class="ems-week-meta">
+                <span id="pillViewing" class="ems-pill">Đang xem: --</span>
+                <span id="pillCurrent" class="ems-pill ems-pill--muted">Tuần hệ thống / BẢNG ĐIỂM: --</span>
+            </div>
+        </div>
+
+        <div class="ems-actions">
+            <div class="ems-week-switch" aria-label="Chuyển tuần">
+                <button id="btnPrevWeek" class="ems-icon-btn" title="Tuần trước" aria-label="Tuần trước">‹</button>
+                <div class="ems-week-display">
+                    <div id="weekLabel" class="ems-week-label">Tuần --</div>
+                    <div id="weekRange" class="ems-week-range">--</div>
+                </div>
+                <button id="btnNextWeek" class="ems-icon-btn" title="Tuần sau" aria-label="Tuần sau">›</button>
+            </div>
+
+            <div class="ems-btn-row">
+                <!-- nhóm upload, ẩn mặc định -->
+                <div id="excelUploadGroup" class="ems-upload" style="display:none;">
+                    <label class="ems-file">
+                        <input id="excelUpload" type="file" accept=".xlsx,.xls" />
+                        <span>Chọn file</span>
+                    </label>
+                    <button id="btnApplyExcel" class="ems-btn ems-btn--ghost" disabled>Áp dụng</button>
+                </div>
+
+                <button id="btnAutoImportScore" class="ems-btn ems-btn--warning">Import CMMS</button>
+                <button id="btnEdit" class="ems-btn ems-btn--primary">Edit</button>
+                <button id="btnSave" class="ems-btn ems-btn--success" style="display:none;">Save</button>
+            </div>
+        </div>
+    </div>
+    <div class="ems-table-container">
+        <table id="excelTable">
+            <thead id="excelHeader"></thead>
+            <tbody id="excelBody"></tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhân viên - Giao ca</title>
+
+  <link rel="stylesheet" href="/public/css/style.css">
+
+  <!-- Leaflet (local) - hiện bây giờ chỉ còn là tuỳ chọn, không bắt buộac dùng -->
+  <link rel="stylesheet" href="/public/lib/leaflet.css" />
+  <script src="/public/lib/leaflet.js" defer></script>
+
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+
+<body>
+  <div id="notifyPopup">
+    <div class="box">
+      <h3>🔔 Cho phép nhận thông báo</h3>
+      <p>Để EMS thông báo khi có nhiệm vụ mới</p>
+      <button id="btnAllowNotify">Cho phép</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Giao ca - Nhân viên</h1>
+        <div id="weeklyTasksWidget"></div>
+
+        <p id="who"
+          style="margin-top: 0px;margin-bottom: 0px;margin-left: 30px; font-weight:600; color:#334155; font-size:15px;">
+        </p>
+        <!-- QUICK SETTINGS (GPS / NOTIFICATIONS) -->
+        <div id="empQuickSettings" style="margin-left:30px; margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="btnToggleGeo" style="background:#fff; color:#0f172a; border:1px solid #cbd5e1;">
+            Vị trí: ...
+          </button>
+          <button type="button" id="btnToggleNotify" style="background:#fff; color:#0f172a; border:1px solid #cbd5e1;">
+            Thông báo: ...
+          </button>
+          <span id="empPermHint" style="align-self:center; color:#64748b; font-size:13px;"></span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-receive">Nhận ca</button>
+      <button class="tab-btn" data-tab="tab-handover">Giao ca</button>
+      <button class="tab-btn" data-tab="tab-schedule">Lịch làm việc tuần</button>
+      <button class="tab-btn" data-tab="tab-history">Lịch sử giao ca</button>
+      <button class="tab-btn" data-tab="tab-improve">Đề xuất cải tiến</button>
+      <button class="tab-btn" data-tab="tab-pmreport">Báo cáo sau bảo dưỡng</button>
+    </div>
+
+    <!-- NHẬN CA -->
+    <div id="tab-receive" class="tab-panel active">
+      <div class="card">
+        <h2>NHẬN CA</h2>
+
+        <div id="currentShiftInfo" class="info-box"></div>
+
+        <div class="section-block">
+          <h3 class="section-title">Nhiệm vụ được giao trong ca</h3>
+          <ul id="receiveTasksBox" class="task-list"></ul>
+        </div>
+
+        <!-- PHOTO VIEWER FULLSCREEN -->
+        <div id="photoViewer" class="photo-viewer" onclick="closePhotoViewer()">
+          <img id="photoViewerImg">
+        </div>
+
+        <div class="form-group">
+          <label>Vị trí hiện tại</label>
+          <p id="receiveLocationText" class="text-sm text-muted">Chưa lấy vị trí</p>
+
+          <!-- Google Maps - Nhận ca -->
+          <iframe id="receiveMapFrame" width="100%" height="350"
+            style="border:0;border-radius:12px;overflow:hidden;margin-top:8px;" loading="lazy" allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=19.3620473,105.4632126&z=17&output=embed">
+          </iframe>
+
+          <button type="button" id="btnRefreshReceiveLocation" class="btn btn-outline" style="margin-top:8px;">
+            Lấy vị trí lại
+          </button>
+        </div>
+
+        <button id="btnReceiveShift" class="btn btn-primary">Xác nhận nhận ca</button>
+        <p id="receiveShiftStatus" class="text-sm text-muted"
+          style="margin-top:8px; text-align:center; font-weight:700;"></p>
+      </div>
+    </div>
+
+    <!-- GIAO CA -->
+    <div id="tab-handover" class="tab-panel">
+      <div class="card-box">
+        <div class="card-title">Giao ca</div>
+
+        <div id="handoverShiftInfo" class="info-grid"></div>
+        <hr style="margin:16px 0; opacity:0.4">
+
+        <form id="handoverForm">
+
+          <div class="section-block">
+            <h3 class="section-title">Nhiệm vụ được giao trong ca</h3>
+            <p class="text-sm text-muted">
+              Các nhiệm vụ chưa tick hoàn thành sẽ tự động chuyển sang ca sau.
+            </p>
+            <div id="handoverTasksBox" class="task-list"></div>
+          </div>
+
+          <!-- ========== NHẬN CA ========== -->
+          <div class="section-block">
+            <h3 class="section-title">1) Nhận ca</h3>
+
+            <label>Nội dung khi nhận ca</label>
+            <textarea name="nhancaNoidung" class="textarea"
+              placeholder="Nêu tình trạng ca khi bạn tiếp nhận..."></textarea>
+
+            <div class="checkbox-row">
+              <label class="chk"><input type="checkbox" name="nhan3H" value="1"> 3H</label>
+              <label class="chk"><input type="checkbox" name="nhan5S" value="1"> 5S</label>
+              <label class="chk"><input type="checkbox" name="nhanCCDC" value="1"> CCDC</label>
+              <label class="chk"><input type="checkbox" name="nhanBHLD" value="1"> BHLD</label>
+            </div>
+          </div>
+
+          <!-- ========== TRONG CA ========== -->
+          <div class="section-block">
+            <h3 class="section-title">2) Trong ca</h3>
+
+            <label>Sự cố trong ca</label>
+            <textarea name="trongCaSuCo" class="textarea" placeholder="Ghi rõ sự cố xảy ra"></textarea>
+
+            <label style="margin-top:12px;">Tình trạng máy trong ca</label>
+
+            <div class="table-wrapper">
+              <table class="table-modern" id="handoverItemsTable">
+                <thead>
+                  <tr>
+                    <th style="width:90px;">Line</th>
+                    <th>Cụm máy</th>
+                    <th>Máy</th>
+                    <th>Chi tiết máy</th>
+                    <th>Tình trạng cuối ca</th>
+                    <th style="width:60px;text-align:center;">Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="btnAddHandoverRow">+ Thêm dòng</button>
+            </div>
+          </div>
+
+          <!-- ========== GIAO CA ========== -->
+          <div class="section-block">
+            <h3 class="section-title">3) Kết thúc ca - Bàn giao</h3>
+
+            <label>Tình trạng chung cuối ca</label>
+            <input type="text" class="input" name="giaoCaTinhTrang" placeholder="Nhập tình trạng cuối ca">
+
+            <label>Vấn đề tồn đọng</label>
+            <textarea name="giaoCaTonDong" class="textarea" placeholder="Nhập các tồn đọng (nếu có)"></textarea>
+
+            <label>Công việc bàn giao</label>
+            <div id="handoverNewTasks" class="task-list"></div>
+
+            <button type="button" class="btn btn-outline" id="btnAddHandoverTask">
+              + Thêm công việc
+            </button>
+          </div>
+
+          <!-- ========== ẢNH GIAO CA (2 VÙNG: Upload + Camera) ========== -->
+          <div class="section-block">
+            <h3 class="section-title">Ảnh hiện trạng bàn giao</h3>
+
+            <div class="photo-pick-grid">
+              <!-- 1) Upload từ thiết bị -->
+              <div class="photo-pick-card" id="btnPickFromDevice">
+                <div class="photo-pick-title">Tải ảnh từ thiết bị</div>
+                <div class="photo-pick-sub">Chọn nhiều ảnh (jpg/png)</div>
+                <input id="handoverUpload" type="file" accept="image/*" multiple style="display:none" />
+              </div>
+
+              <!-- 2) Mở camera để chụp -->
+              <div class="photo-pick-card" id="btnOpenCamera">
+                <div class="photo-pick-title">Chụp ảnh bằng camera</div>
+                <div class="photo-pick-sub">Bấm để mở camera</div>
+              </div>
+            </div>
+
+            <!-- Khối camera (ẩn, chỉ hiện khi bấm “Chụp ảnh bằng camera”) -->
+            <div id="handoverCameraBox" style="display:none; margin-top:12px;">
+              <video id="handoverCam" autoplay playsinline class="camera-preview"></video>
+              <canvas id="handoverCanvas" width="1280" height="720" style="display:none"></canvas>
+
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" id="btnSnap" class="btn btn-outline">Chụp ảnh</button>
+                <button type="button" id="btnCloseCamera" class="btn btn-outline">Đóng camera</button>
+              </div>
+            </div>
+
+            <div id="handoverGallery" class="photo-album"></div>
+          </div>
+
+          <!-- ========== GPS ========== -->
+          <div class="section-block">
+            <h3 class="section-title">Vị trí hiện tại</h3>
+
+            <p id="handoverLocationText" class="text-muted">Chưa lấy vị trí</p>
+            <button type="button" id="btnGetHandoverLocation" class="btn btn-outline">Lấy vị trí</button>
+
+            <!-- Google Maps - Giao ca -->
+            <iframe id="handoverMapFrame" width="100%" height="260"
+              style="border:0;border-radius:12px;overflow:hidden;margin-top:8px;" loading="lazy" allowfullscreen
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=19.3620473,105.4632126&z=17&output=embed">
+            </iframe>
+
+            <input type="hidden" id="handoverLat" name="handoverLat">
+            <input type="hidden" id="handoverLon" name="handoverLon">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:20px;">
+            ✔ Gửi biểu mẫu giao ca
+          </button>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- LỊCH LÀM VIỆC TUẦN -->
+    <div id="tab-schedule" class="tab-panel">
+      <div class="card card-shadow">
+        <h2 class="card-title">Lịch làm việc tuần này</h2>
+        <p id="scheduleWeekText" class="text-sm text-muted" style="margin-bottom:12px;"></p>
+        <div class="table-wrapper">
+          <table class="table-modern" id="scheduleTable">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Ca</th>
+                <th>Line</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LỊCH SỬ GIAO CA -->
+    <div id="tab-history" class="tab-panel">
+      <div class="card card-shadow">
+        <h2 class="card-title">Lịch sử giao ca</h2>
+        <div class="table-wrapper">
+          <table class="table-modern" id="historyTable">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Ca</th>
+                <th>Xác nhận lúc</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ĐỀ XUẤT CẢI TIẾN -->
+    <div id="tab-improve" class="tab-panel">
+      <div class="card card-shadow">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <h2 class="card-title" style="margin:0;">Đề xuất cải tiến</h2>
+          <div class="improveWeekNav" id="improveWeekNavEmp">
+            <button type="button" class="improveWeekBtn" id="improveWeekPrevEmp" aria-label="Tuần trước">‹</button>
+
+            <button type="button" class="improveWeekPill" id="improveWeekPillEmp" aria-label="Chọn tuần">
+              <div class="improveWeekTitle" id="improveWeekTitleEmp">Tuần</div>
+              <div class="improveWeekRange" id="improveWeekRangeEmp">...</div>
+            </button>
+
+            <button type="button" class="improveWeekBtn" id="improveWeekNextEmp" aria-label="Tuần sau">›</button>
+            <input type="week" id="improveWeekInputEmp" class="improveWeekInput">
+          </div>
+
+          <button type="button" id="btnNewImprove" class="btn btn-primary">+ Tạo cải tiến</button>
+        </div>
+
+        <div class="table-wrapper pmreport-table-wrap" style="margin-top:12px;">
+          <table class="table-modern" id="improveTable">
+            <thead>
+              <tr>
+                <th>Tên cải tiến</th>
+                <th>Ngày tạo</th>
+                <th>Khu vực</th>
+                <th>Line</th>
+                <th>Máy</th>
+                <th>Trạng thái</th>
+                <th style="width:220px; text-align:center;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BÁO CÁO SAU BẢO DƯỠNG -->
+  <div id="tab-pmreport" class="tab-panel">
+    <div class="card card-shadow">
+      <div class="pmreport-toolbar">
+        <h2 class="card-title" style="margin:0;">Báo cáo sau bảo dưỡng</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:600;">Line</label>
+          <select id="pmEmpLineFilter" class="input" style="min-width:160px;"></select>
+          <button type="button" id="btnPmEmpReload" class="btn">Tải lại</button>
+          <button type="button" id="btnPmEmpAdd" class="btn btn-primary">+ Thêm dòng</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper" style="margin-top:12px;">
+        <table class="table-modern pmreport-table" id="pmEmpTable">
+          <thead>
+            <tr>
+              <th style="min-width:160px;">Người thực hiện</th>
+              <th style="width:140px;">Ngày làm</th>
+              <th style="width:120px;">Nghìn giờ</th>
+              <th style="width:160px;">Line</th>
+              <th style="width:180px;">Máy</th>
+              <th style="width:180px;">Cụm máy</th>
+              <th style="min-width:220px;">Mô tả</th>
+              <th style="min-width:140px;">Mã part</th>
+              <th style="min-width:220px;">Hành động</th>
+              <th style="min-width:240px;">Đề xuất giải pháp</th>
+              <th style="min-width:200px;">Hình ảnh</th>
+              <th style="min-width:200px;">Chú ý</th>
+              <th style="width:140px; text-align:center;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- PM REPORT - IMAGE VIEWER (Zoom) -->
+  <div id="pmImgViewer" class="pmviewer" aria-hidden="true">
+    <div class="pmviewer__panel" role="dialog" aria-modal="true">
+      <div class="pmviewer__bar">
+        <div class="pmviewer__title">
+          <div>Ảnh báo cáo</div>
+          <span id="pmImgViewerMeta">0/0</span>
+        </div>
+        <div class="pmviewer__btns">
+          <button type="button" class="pmviewer__btn" data-act="prev">◀</button>
+          <button type="button" class="pmviewer__btn" data-act="next">▶</button>
+          <button type="button" class="pmviewer__btn" data-act="zoomout">–</button>
+          <button type="button" class="pmviewer__btn" data-act="zoomin">+</button>
+          <button type="button" class="pmviewer__btn" data-act="fit">Fit</button>
+          <button type="button" class="pmviewer__btn" data-act="close">✕</button>
+        </div>
+      </div>
+
+      <div class="pmviewer__stage" id="pmImgViewerStage">
+        <img id="pmImgViewerImg" class="pmviewer__img" alt="PM image">
+      </div>
+
+      <div class="pmviewer__strip" id="pmImgViewerStrip"></div>
+    </div>
+  </div>
+
+  <!-- POPUP TẠO ĐỀ XUẤT CẢI TIẾN -->
+  <div id="improveModal"
+    style="position: fixed; inset: 0; background: rgba(0,0,0,0.5);display:none; align-items:center; justify-content:center; z-index:10000;">
+    <div
+      style="background:#fff; padding:16px; width:100%; max-width:1345px;border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); position:relative;">
+      <button type="button" id="btnCloseImproveModal" style="position:absolute; top:8px; right:8px; background:#f44336; color:white;
+      border:none; padding:4px 10px; border-radius:6px; cursor:pointer; z-index:2;">
+        X
+      </button>
+
+      <h3 id="improveModalTitle" style="margin:0 0 10px 0; padding-right:70px;">Tạo đề xuất cải tiến</h3>
+
+      <div id="improveExcelScroller" style="
+      position:relative;
+      max-height:78vh;
+      overflow:auto;
+      border:1px solid #e5e7eb;
+      border-radius:10px;
+      background:#fff;">
+        <div style="padding:12px; color:#64748b;">Đang tải template...</div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" id="btnCancelImprove">Huỷ</button>
+        <button type="button" class="btn btn-primary" id="btnSaveImproveExcel">Lưu đề xuất</button>
+      </div>
+
+      <style>
+        /* Excel-like preview */
+        .excel-like-table {
+          border-collapse: collapse;
+          table-layout: fixed;
+          width: max-content;
+          background: #fff;
+        }
+
+        .excel-like-table td {
+          box-sizing: border-box;
+          padding: 2px 4px;
+          overflow: hidden;
+        }
+
+        .excel-like-table .cell-wrap {
+          white-space: pre-wrap;
+        }
+
+        .excel-input {
+          box-sizing: border-box;
+          padding: 2px 4px;
+          border: 1px solid rgba(59, 130, 246, 0.45);
+          outline: none;
+          background: rgba(255, 255, 255, 0.85);
+          border-radius: 6px;
+          font: inherit;
+          top: 57px;
+          left: 120px;
+          width: 500px;
+        }
+
+        .excel-textarea {
+          resize: none;
+        }
+
+        .excel-select {
+          background: rgba(255, 255, 255, 0.9);
+        }
+
+        .excel-photo-box {
+          box-sizing: border-box;
+          border: 1px dashed rgba(59, 130, 246, 0.6);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.85);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: absolute;
+          overflow: hidden;
+        }
+
+        .excel-photo-box img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+
+        .excel-photo-box button {
+          border: none;
+          background: #2563eb;
+          color: #fff;
+          padding: 6px 10px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 700;
+        }
+      </style>
+    </div>
+  </div>
+
+  <!-- ========================= -->
+  <!-- ✅ MODAL: XEM CẢI TIẾN (EMP) -->
+  <!-- ========================= -->
+  <div id="improvePreviewModalEmp" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  align-items:center;
+  justify-content:center;
+  z-index:10050;">
+    <div style="
+    background:#fff;
+    width:96%;
+    max-width:1345px;
+    max-height:90vh;
+    border-radius:10px;
+    padding:12px;
+    position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,0.30);">
+      <button type="button" id="btnCloseImprovePreviewEmp" style="
+      position:absolute; top:8px; right:8px;
+      background:#f44336; color:#fff;
+      border:none; padding:4px 10px;
+      border-radius:6px; cursor:pointer; font-weight:700;">X</button>
+
+      <h3 style="margin:0 0 10px 0; padding-right:60px;">Xem đề xuất cải tiến</h3>
+
+      <div id="improvePreviewScrollerEmp" style="
+      height: calc(90vh - 95px);
+      overflow:auto;
+      border:1px solid #e5e7eb;
+      border-radius:8px;
+      background:#fff;">
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP CHI TIẾT GIAO CA -->
+  <div id="handoverDetailBox" style="
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display:none; align-items:center; justify-content:center; z-index:9999;">
+    <div style="
+      background:#fff; padding:16px; width:90%; max-width:700px;
+      border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); position:relative;">
+      <button onclick="closeHandoverDetail()" style="
+        position:absolute; top:8px; right:8px; background:#f44336; color:white;
+        border:none; padding:4px 10px; border-radius:6px; cursor:pointer; z-index:2;">
+        X
+      </button>
+
+      <h3 style="margin:0 0 10px 0; padding-right:70px;">Chi tiết giao ca</h3>
+
+      <div style="max-height:75vh; overflow-y:auto; margin-top:8px; padding-right:4px;">
+        <div id="handoverDetailContent">...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viewer riêng cho popup lịch sử -->
+  <div id="popupPhotoViewer" style="
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75);
+      align-items:center; justify-content:center; z-index:10001;">
+    <img id="popupPhotoViewerImg" style="max-width:90%; max-height:90%; border-radius:8px;">
+    <button onclick="closePopupPhotoViewer()" style="
+        position:absolute; top:10px; right:10px; background:#f44336; color:#fff;
+        border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
+      Đóng
+    </button>
+  </div>
+  <!-- LOADING OVERLAY (thêm mới) -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <div id="loadingText" class="loading-text">Đang xử lý...</div>
+    </div>
+  </div>
+  <script src="/public/function/employee.js"></script>
+</body>
+
+</html>

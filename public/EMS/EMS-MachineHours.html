@@ -1,0 +1,260 @@
+<div id="emsMachineHoursRoot" class="mh-page">
+  <style>
+    .mh-page {
+      padding: 18px;
+      color: #0f172a;
+    }
+
+    .mh-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mh-title h2 {
+      margin: 0;
+      font-size: 24px;
+      color: #0f4c81;
+    }
+
+    .mh-title p {
+      margin: 6px 0 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .mh-card {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 76, 129, 0.08);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .mh-toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .mh-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mh-field label {
+      font-weight: 700;
+      font-size: 13px;
+      color: #1e3a8a;
+    }
+
+    .mh-field select,
+    .mh-field input {
+      height: 38px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0 10px;
+      min-width: 120px;
+      outline: none;
+      background: #fff;
+    }
+
+    .mh-field select:focus,
+    .mh-field input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .mh-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mh-btn {
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mh-btn-primary {
+      background: #0f4c81;
+      color: #fff;
+    }
+
+    .mh-btn-secondary {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .mh-btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .mh-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mh-table-wrap {
+      overflow: auto;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+    }
+
+    .mh-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    .mh-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 13px;
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid #bfdbfe;
+    }
+
+    .mh-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+
+    .mh-line-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+    }
+
+    .mh-hours-input {
+      width: 130px;
+      height: 36px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0 10px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .mh-status {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .mh-status.ok {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .mh-status.warn {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .mh-note {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .mh-message {
+      min-height: 22px;
+      margin-top: 10px;
+      font-weight: 700;
+      color: #0f4c81;
+    }
+
+    .mh-message.error {
+      color: #b91c1c;
+    }
+
+    .mh-message.success {
+      color: #15803d;
+    }
+
+    .mh-small {
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+
+  <div class="mh-header">
+    <div class="mh-title">
+      <h2>Giờ chạy máy</h2>
+      <p>Nhập giờ chạy máy theo tuần + năm. Khi lưu, dữ liệu sẽ tự cập nhật sang Critical Control của từng line.</p>
+    </div>
+  </div>
+
+  <div class="mh-card">
+    <div class="mh-toolbar">
+      <div class="mh-field">
+        <label for="mhYear">Năm</label>
+        <input id="mhYear" type="number" min="2020" max="2100" step="1">
+      </div>
+
+      <div class="mh-field">
+        <label for="mhWeek">Tuần</label>
+        <select id="mhWeek"></select>
+      </div>
+
+      <div class="mh-actions">
+        <button id="mhBtnLoad" class="mh-btn mh-btn-secondary">Tải dữ liệu</button>
+        <button id="mhBtnSave" class="mh-btn mh-btn-primary">Lưu & cập nhật Critical</button>
+      </div>
+    </div>
+
+    <div id="mhMessage" class="mh-message"></div>
+  </div>
+
+  <div class="mh-card">
+    <div class="mh-table-wrap">
+      <table class="mh-table">
+        <thead>
+          <tr>
+            <th style="width:120px;">Line</th>
+            <th style="width:180px;">Giờ chạy máy</th>
+            <th style="width:180px;">Giờ hiện tại ở Critical</th>
+            <th>Trạng thái</th>
+            <th style="width:160px;">Critical Control</th>
+          </tr>
+        </thead>
+        <tbody id="mhTbody">
+          <tr>
+            <td colspan="5">Đang tải dữ liệu...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mh-note">
+      Nếu line chưa có file Critical Control thì hệ thống vẫn lưu giờ chạy máy trong EMS, nhưng sẽ báo chưa cập nhật được sang Critical.
+    </div>
+  </div>
+</div>
+
+<script src="/public/function/EMS-MachineHours.js"></script>

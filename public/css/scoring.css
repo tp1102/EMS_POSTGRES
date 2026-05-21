@@ -1,0 +1,374 @@
+.ems-table-container {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  /* 🔥 Cho phép cuộn cả 2 chiều */
+  overflow-x: auto;
+  overflow-y: auto;
+
+  max-height: 80vh;
+  width: 100%;
+}
+
+/* Giữ scrollbar ổn định */
+.ems-table-container {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Scrollbar style (WebKit) */
+.ems-table-container::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+.ems-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+.ems-table-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.ems-table-container::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+/* Bảng chính */
+#excelTable {
+  border-collapse: collapse;
+  width: max(100%, 1400px); /* ⚡ đảm bảo đủ rộng để cuộn ngang */
+  table-layout: fixed;
+  font-size: 13px;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+/* Viền từng ô */
+#excelTable th,
+#excelTable td {
+  border: 1px solid #94a3b8;
+  padding: 6px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: #ffffff;
+}
+
+/* Header */
+#excelTable thead th {
+  position: sticky;
+  top: 0;
+  background-color: #2563eb;
+  color: white;
+  font-weight: 700;
+  text-align: left;
+  z-index: 5;
+  user-select: none;
+}
+
+/* Hover hàng */
+#excelTable tbody tr:hover td {
+  background: #f1f5f9;
+}
+
+/* Zebra row */
+#excelTable tbody tr:nth-child(even) td {
+  background: #fafbff;
+}
+
+/* ========= Resize cột ========= */
+th.resizable {
+  position: relative;
+}
+
+th.resizable .resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px; /* vùng bắt chuột rộng hơn */
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  background: transparent;
+}
+
+th.resizable .resizer:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Khi đang resize */
+body.resizing {
+  cursor: col-resize !important;
+  user-select: none;
+}
+.btn-action {
+  background-color: #0078d7;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-action:hover {
+  background-color: #005fa3;
+}
+
+/* =============================
+   Modern header / week navigator
+   ============================= */
+
+.ems-scoring {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ems-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
+}
+
+.ems-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #0f172a;
+  text-transform: none;
+  font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
+} 
+
+.ems-week-meta {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ems-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.ems-pill--muted {
+  background: #ffffff;
+  color: #475569;
+}
+
+.ems-pill--current {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.ems-pill--history {
+  border-color: #fbbf24;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.ems-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ems-week-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.ems-week-display {
+  min-width: 160px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.ems-week-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.ems-week-range {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ems-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.ems-icon-btn:hover {
+  box-shadow: 0 8px 18px rgba(2, 6, 23, 0.10);
+  transform: translateY(-1px);
+}
+
+.ems-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.ems-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ems-btn {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.ems-btn:hover {
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.10);
+  transform: translateY(-1px);
+}
+
+.ems-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.ems-btn--primary {
+  border-color: #60a5fa;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.ems-btn--primary:hover {
+  background: #1d4ed8;
+}
+
+.ems-btn--success {
+  border-color: #34d399;
+  background: #059669;
+  color: #ffffff;
+}
+
+.ems-btn--success:hover {
+  background: #047857;
+}
+
+.ems-btn--ghost {
+  background: #ffffff;
+}
+
+.ems-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.ems-file {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.ems-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Khi đang xem HISTORY, làm rõ trạng thái (nhẹ) */
+.ems--history .ems-topbar {
+  border-color: #fde68a;
+  box-shadow: 0 6px 18px rgba(146, 64, 14, 0.10);
+}
+
+
+/* Ô được cập nhật tự động từ API scoring */
+.ems-btn--warning {
+  background: #f59e0b;
+  color: #111827;
+  border-color: #f59e0b;
+}
+.ems-btn--warning:hover {
+  filter: brightness(0.96);
+}
+#excelTable td.ems-cell-auto {
+  background: #fff3b0 !important;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+
+/* Ô auto điền 0 do không có bản ghi phù hợp: khác màu với ô đã lấy được dữ liệu */
+#excelTable td.ems-cell-auto-zero {
+  background: repeating-linear-gradient(
+    45deg,
+    #f3f4f6 0,
+    #f3f4f6 8px,
+    #e5e7eb 8px,
+    #e5e7eb 16px
+  ) !important;
+  color: #6b7280;
+  box-shadow: inset 0 0 0 1px rgba(107, 114, 128, 0.35);
+}

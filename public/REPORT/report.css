@@ -1,0 +1,2091 @@
+/*
+  Report screen styles (scoped by .rep-*)
+  Tone: white + blue
+  NOTE: do NOT touch existing global css.
+*/
+
+/* =========================================================
+   Layout shell
+   ========================================================= */
+.rep-wrap {
+  padding: 18px;
+  background: #f6f9ff;
+}
+
+.rep-topbar {
+  margin-bottom: 14px;
+}
+
+/* =========================================================
+   Hero / header
+   ========================================================= */
+.rep-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, .04);
+}
+
+.rep-title h1 {
+  margin: 0;
+  font-size: 22px;
+  color: #0f172a;
+  letter-spacing: .2px;
+}
+
+.rep-title p {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+/* =========================================================
+   Filters / form controls
+   ========================================================= */
+.rep-filters {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.rep-field label {
+  display: block;
+  font-size: 12px;
+  color: #334155;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.rep-field input,
+.rep-field select {
+  height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+  min-width: 170px;
+}
+
+.rep-field input:focus,
+.rep-field select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.rep-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.rep-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  width: max-content;
+}
+
+.rep-btn:hover {
+  filter: brightness(.98);
+}
+
+.rep-btn.primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.rep-btn:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+/* ===== Save button states ===== */
+.rep-btn.is-loading,
+.rep-btn.is-success {
+  position: relative;
+  padding-left: 36px;
+  /* chừa chỗ cho icon */
+}
+
+.rep-btn.is-loading {
+  pointer-events: none;
+}
+
+/* Spinner */
+.rep-btn.is-loading::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 999px;
+  border: 2px solid rgba(15, 23, 42, .25);
+  border-top-color: rgba(15, 23, 42, .85);
+  animation: repSpin .8s linear infinite;
+}
+
+/* Spinner trên nút primary (nền xanh) */
+.rep-btn.primary.is-loading::before {
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: rgba(255, 255, 255, .95);
+}
+
+/* Success */
+.rep-btn.is-success {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+
+.rep-btn.is-success::before {
+  content: "✓";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-55%);
+  font-weight: 900;
+}
+
+@keyframes repSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   Summary cards
+   ========================================================= */
+.rep-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rep-cardtab {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 12px 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, .04);
+}
+
+.rep-cardtab .t {
+  font-weight: 800;
+  color: #0f172a;
+  font-size: 14px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.rep-cardtab .s {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.rep-cardtab.is-active {
+  border-color: rgba(37, 99, 235, .35);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .10);
+}
+
+/* =========================================================
+   Panels / layout grid
+   ========================================================= */
+.rep-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rep-panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, .04);
+  padding: 10px;
+}
+
+/* Chỉ LE/EPL grid-2 (panel đầu tiên) */
+.rep-stack>.rep-panel:first-child .rep-grid-2 {
+  grid-template-columns: .7fr 1.3fr;
+}
+
+.rep-panelhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rep-panelhead h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.rep-sub {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.rep-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rep-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rep-grid-2 {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 12px;
+}
+
+.rep-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* compact look when nested */
+.rep-box--compact {
+  padding: 10px;
+  background: #f8fafc;
+}
+
+/* nhỏ lại phần add row cho gọn */
+.rep-box--compact .rep-addrow {
+  margin-bottom: 8px;
+}
+
+/* =========================================================
+   Tables
+   ========================================================= */
+.rep-tablewrap {
+  overflow: auto;
+}
+
+.rep-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rep-table th,
+.rep-table td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 8px;
+  font-size: 13px;
+  color: #0f172a;
+  text-align-last: center;
+}
+
+.rep-table th {
+  background: #3386fb;
+  color: #f0f2f5;
+  font-weight: 800;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.rep-table td {
+  vertical-align: middle;
+}
+
+/* input cell */
+.rep-cell-input {
+  width: 100%;
+  height: 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 10px;
+  outline: none;
+  background: #fff;
+}
+
+.rep-cell-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+}
+
+/* status dot */
+.rep-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 12px;
+  color: #334155;
+}
+
+.rep-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.rep-status.good .rep-dot {
+  background: #16a34a;
+}
+
+.rep-status.warn .rep-dot {
+  background: #f59e0b;
+}
+
+.rep-status.bad .rep-dot {
+  background: #ef4444;
+}
+
+/* Pill trạng thái trong bảng nhập LE/EPL */
+.rep-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  border: 3px solid transparent;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .05);
+}
+
+.rep-pill.good {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.rep-pill.bad {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.rep-pill.neutral {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.rep-pill.warn {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde68a;
+}
+
+/* RCFA Report: trạng thái lặp lại lần 2 */
+.rep-pill.secondtime {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde68a;
+}
+
+/* canh giữa pill trong cột Trạng thái */
+.tbl td:last-child,
+.rep-table td:last-child {
+  text-align: center;
+  align-content: center;
+}
+
+/* giảm chiều cao textarea trong bảng cho gọn */
+.rep-table .rep-textarea {
+  min-height: 44px;
+}
+
+/* cell action đủ rộng + không bị cắt */
+.rep-table th:last-child,
+.rep-table td:last-child {
+  min-width: 150px;
+}
+
+/* wrapper cho RCFA + Xóa */
+.rep-act {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* nút RCFA trong cell action gọn lại */
+.rep-act .rep-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+
+/* chuẩn hoá nút icon (Xóa) để không bị lẹm */
+.rep-act .rep-iconbtn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #3f4fde;
+  cursor: pointer;
+}
+
+.rep-act .rep-iconbtn:hover {
+  filter: brightness(.98);
+}
+
+.rep-act .rep-iconbtn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* RCFA đã làm lần 2 */
+.rep-table tr.rep-rcfa-secondtime td {
+  background: #fef9c3 !important;
+}
+
+/* tô vàng nhạt dòng có status = Second time */
+#repRcfaReportModal .rep-table tbody tr.is-secondtime td {
+  background: #fef9c3 !important;
+}
+
+/* =========================================================
+   Chart blocks
+   ========================================================= */
+.rep-charthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.rep-charttitle {
+  font-weight: 900;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.rep-chartnote {
+  color: #64748b;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  line-height: 1.25;
+}
+
+.rep-chartnote-streak {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.rep-legend-streak {
+  width: 14px;
+  height: 10px;
+  display: inline-block;
+  border: 2px dashed #f9fd26;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.rep-legend-streak--3 {
+  border-color: #ef4444;
+}
+
+/* Responsive canvas chart (mobile friendly) */
+#repLeEplChart {
+  display: block;
+  max-width: none;
+  /* quan trọng */
+  height: auto;
+}
+
+/* cho phép scroll ngang + Chart card polish */
+.rep-chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+
+.rep-chart-scroll canvas {
+  display: block;
+  max-width: none;
+  /* quan trọng */
+}
+
+/* Jobs inside chart box */
+.rep-chartjobs {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* =========================================================
+   Lists / Jobs
+   ========================================================= */
+.rep-listhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.rep-listtitle {
+  font-weight: 900;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.rep-listsub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.rep-addrow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rep-input {
+  flex: 1;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 10px;
+  outline: none;
+}
+
+.rep-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+}
+
+.rep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rep-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  background: #f8fafc;
+}
+
+.rep-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+.rep-item .txt {
+  flex: 1;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.rep-item .txt.done {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.rep-item .del {
+  border: none;
+  background: transparent;
+  color: #ef4444;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ===== Daily/Key jobs: checkbox đầu dòng, nội dung cùng hàng, delete cuối dòng ===== */
+.rep-job {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  background: #f8fafc;
+}
+
+.rep-jobleft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  /* để text wrap đúng */
+}
+
+.rep-jobleft input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.rep-jobtitle {
+  flex: 1;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.35;
+  word-break: break-word;
+  /* nếu text dài */
+}
+
+.rep-jobtitle.done {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+/* nút xoá nằm cuối dòng */
+.rep-job .rep-iconbtn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: auto !important;
+}
+
+/* =========================================================
+   Textarea (report.js đang dùng .rep-textarea)
+   ========================================================= */
+.rep-textarea {
+  width: 100%;
+  min-height: 60px;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  outline: none;
+  background: #fff;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.rep-textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+}
+
+/* =========================================================
+   Mini donut
+   ========================================================= */
+.rep-miniDonut {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: conic-gradient(#2563eb 0deg, #e2e8f0 0deg);
+  position: relative;
+  box-shadow: inset 0 0 0 8px #fff;
+  border: 1px solid #e2e8f0;
+}
+
+.rep-miniDonut::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+/* =========================================================
+   Toast
+   ========================================================= */
+.rep-toast {
+  position: fixed;
+  right: 16px;             /* đổi từ bottom lên top để dễ nhìn hơn */
+  bottom: 16px;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(2, 6, 23, .28);
+  display: none;
+  max-width: min(92vw, 420px);
+  z-index: 30000;         /* cao hơn toàn bộ modal */
+  pointer-events: none;   /* không chặn click vào modal */
+}
+
+/* =========================================================
+   Modals (generic)
+   ========================================================= */
+#repExportClose.rep-iconbtn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+}
+
+.rep-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 9999;
+}
+
+.rep-modal.is-open {
+  display: block;
+}
+
+.rep-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+}
+
+.rep-modal__panel {
+  position: relative;
+  max-width: 10000px;
+  margin: 0vh auto 0;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(2, 6, 23, .25);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+.rep-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.rep-modal__title {
+  font-weight: 800;
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.rep-modal__sub {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.rep-modal__body {
+  padding: 14px 16px;
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.rep-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+/* Export form in modal */
+.rep-exportRow {
+  display: grid;
+  grid-template-columns: 55px 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rep-exportLabel {
+  color: #334155;
+  font-weight: 700;
+  font-size: 13px;
+  padding-top: 6px;
+}
+
+.rep-exportSize {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rep-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.rep-exportImgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rep-exportImgLine {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rep-exportImgLine .line {
+  min-width: 80px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.rep-exportImgLine input[type="file"] {
+  flex: 1;
+}
+
+.rep-exportImgHint {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* =========================================================
+   Preview (A4/A3 landscape, same ratio ~ 1.414)
+   ========================================================= */
+.rep-previewWrap {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(2, 6, 23, .02);
+}
+
+/* default ratio: A-series landscape (sqrt(2)) */
+.rep-previewWrap.is-a4,
+.rep-previewWrap.is-a3 {
+  aspect-ratio: 297 / 210;
+}
+
+.rep-previewFrame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: white;
+}
+
+/* =========================================================
+   RCFA: modal form fields
+   ========================================================= */
+.rep-rcfa-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rep-rcfa-grid .rep-field input,
+.rep-rcfa-grid .rep-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.rep-rcfa-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.rep-rcfa-toolbar .rep-field label {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: block;
+}
+/* RCFA picture field */
+.rep-rcfa-imageRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rep-rcfa-imagePreview {
+  margin-top: 8px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 8px;
+  background: #f8fafc;
+}
+
+.rep-rcfa-imagePreview img {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 10px;
+}
+
+#repRcfaReportFind {
+  display: none;
+}
+
+/* =========================================================
+   RCFA Report: compact action buttons
+   ========================================================= */
+.rep-btn.rep-btn--xs {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rep-act.rep-act--rcfa {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.rep-btngrp {
+  display: inline-flex;
+  align-items: center;
+}
+
+.rep-btngrp .rep-btn.rep-btn--xs {
+  border-radius: 8px 0 0 8px;
+}
+
+.rep-btngrp .rep-btn.rep-btn--xs+.rep-btn.rep-btn--xs {
+  border-radius: 0 8px 8px 0;
+  margin-left: -1px;
+  /* ghép viền như 1 nút */
+}
+
+/* đảm bảo nút primary không bị che viền */
+.rep-btngrp .rep-btn.primary.rep-btn--xs {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+   RCFA dual popup layout (FIX: side-by-side, no overlap, no click-through)
+   ========================================================= */
+:root {
+  --rcfa-chart-w: 390px;
+  --rcfa-gap: 4px;
+}
+
+body.rcfa-dual-open #repRcfaReportModal .rep-modal__panel {
+  transform: none !important;
+  width: calc(100vw - var(--rcfa-chart-w) - (var(--rcfa-gap) * 2));
+  max-width: calc(98vw - var(--rcfa-chart-w) - (var(--rcfa-gap) * 2));
+  margin: 6vh 0 0 var(--rcfa-gap);
+}
+
+#repRcfaChartModal {
+  position: fixed;
+  inset: auto;
+  top: 0vh;
+  right: var(--rcfa-gap);
+  width: var(--rcfa-chart-w);
+  height: auto;
+  z-index: 10000;
+  pointer-events: auto;
+}
+
+#repRcfaChartModal .rep-modal__panel {
+  width: 100%;
+  transform: none !important;
+}
+
+/* ================= RCFA Aging modal (separate, open cùng RCFA Report + Chart) ================= */
+#repRcfaChartModal .rep-modal__panel {
+  max-height: 100vh;
+  overflow: auto;
+}
+
+#repRcfaAgingModal {
+  position: fixed;
+  inset: auto;
+  left: var(--rcfa-gap);
+  bottom: var(--rcfa-gap);
+
+  /* chiếm đúng bề rộng của cột Report (trừ cột Chart bên phải) */
+  width: calc(100vw - var(--rcfa-chart-w) - (var(--rcfa-gap) * 2));
+  max-width: calc(98vw - var(--rcfa-chart-w) - (var(--rcfa-gap) * 2));
+
+  height: auto;
+  z-index: 10000;
+  pointer-events: auto;
+}
+
+#repRcfaAgingModal .rep-modal__panel {
+  width: 100%;
+  transform: none !important;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+body.rcfa-dual-open #repRcfaReportModal .rep-modal__panel {
+  max-height: calc(100vh - 45vh - 3vh);
+  margin-top: 0;
+  overflow: auto;
+}
+
+/* =========================================================
+   RCFA donut chart styles (FIX: donut always donut + đúng tỷ lệ)
+   ========================================================= */
+.rep-chartbox {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Donut = div có conic-gradient + hole bằng ::after */
+.rep-donut {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  position: relative;
+  background: conic-gradient(#e9ecef 0deg 360deg);
+  border: 1px solid #e2e8f0;
+  flex: 0 0 auto;
+}
+
+.rep-donut::after {
+  content: "";
+  position: absolute;
+  inset: 56px;
+  /* độ to lỗ donut */
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #e2e8f0 inset;
+}
+
+.rep-donut-legend {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.rep-donut-total {
+  margin-bottom: 10px;
+}
+
+.rep-donut-item {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid #eef2f7;
+}
+
+.rep-donut-item:first-of-type {
+  border-top: none;
+}
+
+.rep-donut-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rep-donut-val {
+  font-weight: 800;
+}
+
+/* =========================================================
+   Follow Job (Excel-like)
+   ========================================================= */
+.rep-followjob {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+}
+
+.rep-follow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.rep-follow-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.rep-ftab {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13px;
+  color: #334155;
+}
+
+.rep-ftab.is-active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.rep-follow-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rep-follow-table {
+  min-width: 1400px;
+}
+
+.rep-follow-table td {
+  vertical-align: top;
+}
+
+.rep-follow-cell input,
+.rep-follow-cell textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  outline: none;
+  background: #fff;
+}
+
+.rep-follow-cell textarea {
+  min-height: 44px;
+  resize: vertical;
+}
+
+/* ===== Locked cells: không làm mờ nữa ===== */
+.rep-follow-cell.is-locked {
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.rep-follow-cell.is-locked input,
+.rep-follow-cell.is-locked textarea,
+.rep-follow-cell.is-locked select,
+.rep-follow-cell input.is-locked,
+.rep-follow-cell textarea.is-locked,
+.rep-follow-cell select.is-locked,
+.rep-follow-cell input:disabled,
+.rep-follow-cell textarea:disabled,
+.rep-follow-cell select:disabled {
+  opacity: 1 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  filter: none !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+.rep-follow-cell input:disabled::placeholder,
+.rep-follow-cell textarea:disabled::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+.rep-follow-tr.is-selected {
+  background: #eff6ff;
+  outline: 2px solid rgba(37, 99, 235, 0.30);
+}
+
+/* Follow Job span full width của grid 2 cột */
+.rep-chartjobs .rep-followjob {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Khung bọc bảng cho phép cuộn ngang/dọc */
+.rep-followjob .rep-tablewrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  max-height: 700px;
+}
+
+/* Bảng đủ rộng để phát sinh scroll ngang */
+.rep-followjob .rep-follow-table {
+  min-width: 700px;
+}
+
+/* Giảm padding cell cho gọn */
+.rep-followjob .rep-follow-table th,
+.rep-followjob .rep-follow-table td {
+  padding: 6px;
+  font-size: 12px;
+}
+/* =========================================================
+   RCFA Report modal table (final effective rules)
+   ========================================================= */
+#repRcfaReportModal .rep-tablewrap {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  max-width: 100%;
+}
+
+/* Cho phép vuốt ngang nếu bảng rộng */
+#repRcfaReportModal .rep-table {
+  width: 100%;
+  table-layout: fixed;
+  min-width: 1200px;
+}
+
+/* MẶC ĐỊNH: không wrap để pill/nút không bị bẻ chữ */
+#repRcfaReportModal .rep-table th,
+#repRcfaReportModal .rep-table td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: top;
+}
+
+/* CHỈ cột text dài (Lý do = cột 4, Giải pháp = cột 7) mới cho xuống hàng */
+#repRcfaReportModal .rep-table th:nth-child(4),
+#repRcfaReportModal .rep-table td:nth-child(4),
+#repRcfaReportModal .rep-table th:nth-child(7),
+#repRcfaReportModal .rep-table td:nth-child(7) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: left;
+  text-align-last: left;
+}
+
+/* Cột Action rộng hơn để chứa đủ nút 1 hàng */
+#repRcfaReportModal .rep-table th:last-child,
+#repRcfaReportModal .rep-table td:last-child {
+  width: 420px;
+  /* chỉnh 380-520 tuỳ số nút */
+  min-width: 420px;
+  white-space: nowrap;
+  overflow: visible;
+  /* tránh bị cắt nút */
+}
+
+/* Cụm nút: không wrap */
+#repRcfaReportModal .rep-act.rep-act--rcfa {
+  flex-wrap: nowrap !important;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Nhóm nút dính nhau cũng không wrap */
+#repRcfaReportModal .rep-btngrp {
+  display: inline-flex;
+  flex-wrap: nowrap !important;
+}
+
+/* Mỗi nút không bị bẻ chữ */
+#repRcfaReportModal .rep-btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1100px) {
+  body.rcfa-dual-open #repRcfaReportModal .rep-modal__panel {
+    width: min(1100px, calc(100vw - 32px));
+    max-width: min(1100px, calc(100vw - 32px));
+    margin: 6vh auto 0;
+  }
+
+  #repRcfaChartModal {
+    top: auto;
+    bottom: 16px;
+    right: 16px;
+    width: min(var(--rcfa-chart-w), calc(100vw - 32px));
+  }
+
+  #repRcfaAgingModal {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 980px) {
+  .rep-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rep-field input,
+  .rep-field select {
+    min-width: 220px;
+  }
+
+  /* đảm bảo preview không quá cao trên màn nhỏ */
+  .rep-previewWrap {
+    max-height: 52vh;
+  }
+
+  .rep-stack>.rep-panel:first-child .rep-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-rcfa-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-chartjobs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .rep-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rep-wrap {
+    padding: 12px;
+  }
+  /* Ẩn cột Trạng thái (cột thứ 4) chỉ cho bảng LE/EPL */
+  .rep-box--leepl-table .rep-table th:nth-child(4),
+  .rep-box--leepl-table .rep-table td:nth-child(4) {
+    display: none;
+  }
+
+  /* Ưu tiên không gian cho LE/EPL */
+  .rep-box--leepl-table .rep-table th,
+  .rep-box--leepl-table .rep-table td {
+    padding: 10px 6px;
+  }
+
+  /* Ép cột LE/EPL đủ rộng để nhập trên mobile */
+  .rep-box--leepl-table .rep-table th:nth-child(2),
+  .rep-box--leepl-table .rep-table td:nth-child(2),
+  .rep-box--leepl-table .rep-table th:nth-child(3),
+  .rep-box--leepl-table .rep-table td:nth-child(3) {
+    min-width: 130px;
+  }
+
+  /* Tô màu cả hàng theo trạng thái (JS đã set class is-good/is-bad/is-neu) */
+  .rep-box--leepl-table .rep-table tbody tr.is-good td {
+    background: #dcfce7;   /* xanh nhạt */
+  }
+  .rep-box--leepl-table .rep-table tbody tr.is-bad td {
+    background: #fee2e2;   /* đỏ nhạt */
+  }
+  .rep-box--leepl-table .rep-table tbody tr.is-neu td {
+    background: #f1f5f9;   /* xám nhạt */
+  }
+
+  /* Cho input “ăn” theo màu hàng (đỡ bị trắng chói) */
+  .rep-box--leepl-table .rep-table tbody tr.is-good .rep-cell-input,
+  .rep-box--leepl-table .rep-table tbody tr.is-bad .rep-cell-input,
+  .rep-box--leepl-table .rep-table tbody tr.is-neu .rep-cell-input {
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  /* Tạo “vạch màu” bên trái để nhìn trạng thái nhanh hơn */
+  .rep-box--leepl-table .rep-table tbody tr.is-good td:first-child {
+    box-shadow: inset 4px 0 0 #16a34a;
+  }
+  .rep-box--leepl-table .rep-table tbody tr.is-bad td:first-child {
+    box-shadow: inset 4px 0 0 #ef4444;
+  }
+  .rep-box--leepl-table .rep-table tbody tr.is-neu td:first-child {
+    box-shadow: inset 4px 0 0 #94a3b8;
+  }
+}
+
+/* RCFA Report: tăng độ rộng cột Lý do & Giải pháp */
+#repRcfaReportModal .rep-table th:nth-child(4),
+#repRcfaReportModal .rep-table td:nth-child(4) {
+  width: 300px;
+  /* tăng/giảm tuỳ bạn */
+  max-width: 300px;
+}
+
+#repRcfaReportModal .rep-table th:nth-child(7),
+#repRcfaReportModal .rep-table td:nth-child(7) {
+  width: 350px;
+  /* tăng/giảm tuỳ bạn */
+  max-width: 350px;
+}
+
+#repRcfaReportModal .rep-table th:nth-child(8),
+#repRcfaReportModal .rep-table td:nth-child(8) {
+  width: 150px;
+  /* tăng/giảm tuỳ bạn */
+  max-width: 150px;
+}
+
+/* nếu cột rộng hơn, tăng min-width của bảng để có chỗ (vuốt ngang) */
+#repRcfaReportModal .rep-table {
+  min-width: 1700px;
+  /* hiện bạn đang để 1200px :contentReference[oaicite:2]{index=2} */
+}
+
+/* ===== Chart note polish ===== */
+.rep-note-scale {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* ===== LE Average box (bigger, nicer, left-aligned) ===== */
+.rep-avgbox {
+  /* ✅ canh trái trong khung .rep-chartnote (vì chartnote đang align-items:flex-end) */
+  align-self: flex-start;
+
+  width: 100%;
+  max-width: 320px;
+  /* chỉnh 280-360 tuỳ bạn */
+  border: 1px solid rgba(37, 99, 235, .25);
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+  border-radius: 14px;
+  padding: 12px 14px;
+
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .10);
+  text-align: left;
+  /* ✅ chữ trong box căn trái */
+
+  display: flex;
+  flex-direction: column;
+  /* ✅ title trên, value dưới */
+  align-items: flex-start;
+  /* ✅ căn trái */
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.rep-avgbox__title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: .2px;
+}
+
+.rep-avgbox__val {
+  font-size: 26px;
+  /* ✅ to hơn */
+  font-weight: 1000;
+  color: #2563eb;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   LE/EPL chart head: stack + left align (chỉ áp dụng cho box LE/EPL)
+   ========================================================= */
+.rep-box--leepl-chart .rep-charthead {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  /* override justify-content: space-between */
+  gap: 10px;
+}
+
+.rep-box--leepl-chart .rep-chartnote {
+  align-items: flex-start;
+  /* override align-items: flex-end */
+  text-align: left;
+  /* override text-align: right */
+  width: 100%;
+}
+
+/* =========================================================
+   LE TB box: to hơn + đẹp hơn + nằm bên trái
+   ========================================================= */
+.rep-box--leepl-chart .rep-avgbox {
+  padding: 14px 16px;
+  border-radius: 14px;
+  margin-bottom: 0;
+  /* vì giờ nó nằm trong note, không cần cách dưới quá nhiều */
+  width: fit-content;
+  /* box ôm nội dung */
+  min-width: 280px;
+  /* giúp nhìn “to” và cân */
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+}
+
+.rep-box--leepl-chart .rep-avgbox__title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .2px;
+}
+
+.rep-box--leepl-chart .rep-avgbox__val {
+  font-size: 24px;
+  font-weight: 950;
+  line-height: 1;
+}
+
+/* nếu muốn dòng scale cũng căn trái luôn */
+.rep-box--leepl-chart .rep-note-scale {
+  text-align: left;
+}
+
+/* Legend cho streak NG */
+.rep-chartnote-streak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #334155;
+  font-size: 12px;
+}
+
+.rep-legend-streak {
+  width: 18px;
+  height: 12px;
+  border-radius: 6px;
+  border: 2px dashed #cbd5e1;
+  display: inline-block;
+}
+
+.rep-legend-streak--2 {
+  border-color: #f59e0b;
+}
+
+/* vàng */
+.rep-legend-streak--3 {
+  border-color: #ef4444;
+}
+
+/* đỏ */
+
+/* Follow job - End Result colors */
+.rep-follow-cell select.er-done {
+  background: rgba(34, 197, 94, .12);
+  border: 1px solid rgba(34, 197, 94, .45);
+}
+
+.rep-follow-cell select.er-pending {
+  background: rgba(245, 158, 11, .14);
+  border: 1px solid rgba(245, 158, 11, .55);
+}
+
+.rep-follow-cell select.er-follow {
+  background: rgba(59, 130, 246, .14);
+  border: 1px solid rgba(59, 130, 246, .55);
+}
+
+.rep-follow-cell select.er-cancel {
+  background: rgba(239, 68, 68, .10);
+  border: 1px solid rgba(239, 68, 68, .45);
+}
+
+/* ===== Follow Job: row color by End Result (tô cả hàng) ===== */
+.rep-follow-tr.er-done td {
+  background: rgba(16, 185, 129, .10);
+}
+
+.rep-follow-tr.er-pending td {
+  background: rgba(245, 158, 11, .12);
+}
+
+.rep-follow-tr.er-follow td {
+  background: rgba(59, 130, 246, .12);
+}
+
+.rep-follow-tr.er-cancel td {
+  background: rgba(239, 68, 68, .10);
+}
+
+/* Input/textarea/select không che nền của row */
+.rep-follow-tr.er-done td input,
+.rep-follow-tr.er-done td textarea,
+.rep-follow-tr.er-done td select,
+.rep-follow-tr.er-pending td input,
+.rep-follow-tr.er-pending td textarea,
+.rep-follow-tr.er-pending td select,
+.rep-follow-tr.er-follow td input,
+.rep-follow-tr.er-follow td textarea,
+.rep-follow-tr.er-follow td select,
+.rep-follow-tr.er-cancel td input,
+.rep-follow-tr.er-cancel td textarea,
+.rep-follow-tr.er-cancel td select {
+  background: transparent;
+  /* hoặc rgba(...) nếu bạn muốn nhẹ hơn */
+}
+
+/* Selected row phải nổi lên trên màu End Result */
+.rep-follow-tr.is-selected td {
+  background: #eff6ff !important;
+}
+
+/* =========================================================
+   RCFA compare chart (by supervisor)
+   ========================================================= */
+.rep-rcfa-compare {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f7;
+}
+
+.rep-rcfa-compare__title {
+  font-weight: 900;
+  color: #0f172a;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.rep-rcfa-compare__note {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.rep-rcfa-compareLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rep-rcfa-compareLegend .item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.rep-rcfa-compareLegend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.rep-rcfa-compareBody {
+  display: grid;
+  gap: 8px;
+}
+
+.rep-rcfa-compareRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 110px 1fr 34px;
+  gap: 10px;
+  align-items: center;
+}
+
+.rep-rcfa-compareRow:hover {
+  background: #f1f5f9;
+  cursor: pointer;
+}
+
+.rep-rcfa-compareRow .name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rep-rcfa-compareRow .total {
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+  color: #0f172a;
+}
+
+.rep-rcfa-compareBar {
+  height: 12px;
+  border-radius: 999px;
+  background: #e9ecef;
+  overflow: hidden;
+  display: flex;
+}
+
+.rep-rcfa-compareBar>span {
+  height: 100%;
+  display: block;
+}
+
+#repRcfaReviewNoFile {
+  margin-right: auto;
+}
+
+.rep-btn.danger {
+  border: 1px solid #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =========================================================
+   RCFA aging chart (Non-Tracking, overdue by days)
+   ========================================================= */
+.rep-rcfa-aging {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f7;
+}
+
+.rep-rcfa-aging__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.rep-rcfa-aging__title {
+  font-weight: 900;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.rep-rcfa-aging__ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.rep-input.rep-input--xs {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  width: 70px;
+  min-width: 70px;
+}
+
+.rep-rcfa-aging__note {
+  color: #64748b;
+  font-size: 12px;
+  margin: 6px 0 10px;
+}
+
+.rep-rcfa-agingLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rep-rcfa-agingLegend .item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.rep-rcfa-agingLegend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.rep-rcfa-agingBody {
+  display: grid;
+  gap: 8px;
+}
+
+.rep-rcfa-agingRow {
+  display: grid;
+  grid-template-columns: 110px 1fr 34px;
+  gap: 10px;
+  align-items: center;
+}
+
+.rep-rcfa-agingRow:hover {
+  background: #f1f5f9;
+}
+
+.rep-rcfa-agingRow .name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rep-rcfa-agingRow .total {
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+  color: #0f172a;
+}
+
+.rep-rcfa-agingBar {
+  height: 12px;
+  border-radius: 999px;
+  background: #e9ecef;
+  overflow: hidden;
+  display: flex;
+}
+
+.rep-rcfa-agingBar>span {
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.rep-rcfa-agingDetail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(0, 0, 0, .12);
+}
+
+.rep-rcfa-agingDetail__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rep-rcfa-agingDetail__title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f172a;
+}
+/* ===== Follow Job: Admin delete button ===== */
+.rep-delbtn{
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  font-weight: 700;
+  user-select: none;
+  transition: transform .08s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+
+.rep-delbtn:hover{
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.55);
+}
+
+.rep-delbtn:active{
+  transform: scale(0.96);
+}
+
+.rep-delbtn:focus{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.rep-delbtn[disabled]{
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cột delete canh giữa cho gọn */
+.rep-td-del{
+  text-align: center;
+  vertical-align: middle;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+/* Khóa layout bảng Follow Job (Morning Report / tab weekly) */
+.rep-follow-table{
+  width: 100%;
+  table-layout: fixed;  /* ✅ quan trọng: width theo cột, không theo nội dung */
+}
+
+/* Cột Người thực hiện (assignee): cố định nhỏ lại */
+.rep-follow-table th.col-assignee,
+.rep-follow-table td.col-assignee{
+  width: 160px;         /* bạn chỉnh 140/150/170 tùy ý */
+  max-width: 160px;
+}
+
+/* Không cho multi-select kéo giãn cột */
+.rep-follow-table td.col-assignee .rep-multisel{
+  min-width: 0 !important;   /* ✅ override min-width:180px hiện tại */
+  width: 100%;
+}
+
+/* Ép text trong nút multi-select thành 1 dòng + ... */
+.rep-follow-table td.col-assignee .rep-multisel__btn{
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* =========================================================
+   Resizable columns (drag to resize) - for .rep-table
+   ========================================================= */
+
+/* bật fixed layout để width theo col, không bị nội dung kéo giãn */
+.rep-table.rep-resizable {
+  table-layout: fixed;
+}
+
+/* th cần relative để đặt resizer */
+.rep-table.rep-resizable th {
+  position: relative;
+  user-select: none;
+}
+
+/* thanh kéo */
+.rep-col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;         /* hơi tràn ra để dễ nắm */
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 3;
+}
+
+/* hover cho dễ thấy */
+.rep-table.rep-resizable th:hover .rep-col-resizer {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* khi đang kéo */
+.rep-table.rep-resizing {
+  cursor: col-resize;
+}
+/* Người thực hiện: xuống dòng, không ellipsis */
+.rep-follow-table th.col-assignee,
+.rep-follow-table td.col-assignee{
+  width: 160px;      /* giữ cột nhỏ theo ý bạn */
+  max-width: 160px;
+  vertical-align: top;
+}
+
+/* cho khối multiselect co đúng theo cột */
+.rep-follow-table td.col-assignee .rep-multisel{
+  min-width: 0 !important;
+  width: 100%;
+}
+
+/* quan trọng: cho text trong nút hiển thị xuống dòng */
+.rep-follow-table td.col-assignee .rep-multisel__btn{
+  width: 100%;
+  white-space: normal;        /* ✅ cho xuống dòng */
+  overflow: visible;          /* ✅ không cắt */
+  text-overflow: clip;        /* ✅ bỏ ... */
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  height: auto;               /* ✅ cho nút cao lên theo nội dung */
+  line-height: 1.25;
+}
+.rep-multisel__toolbar{
+  display:flex;
+  gap:8px;
+  padding:6px 6px 10px 6px;
+  border-bottom:1px solid rgba(148,163,184,.18);
+  margin-bottom:6px;
+}
+
+.rep-multisel__mini{
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,.35);
+  background:rgba(148,163,184,.10);
+  font-size:12px;
+  cursor:pointer;
+}
+.rep-multisel__mini:hover{background:rgba(59,130,246,.18)}
+.rep-multisel__mini:disabled{opacity:.6;cursor:not-allowed}

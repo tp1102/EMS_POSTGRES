@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Critical Control</title>
+  <link rel="stylesheet" href="/public/CCTR/critical-control.css">
+</head>
+
+<body>
+  <div class="page" id="criticalRoot">
+
+    <div class="header">
+      <h1 id="pageTitle">CRITICAL CONTROL</h1>
+      <div class="field">
+        <label>Chọn Line</label>
+        <select id="lineSelector"></select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Thiết lập & lọc</div>
+      <div class="toolbar">
+        <div class="field">
+          <label>Giờ máy chạy A3S</label>
+          <input id="currentHours" type="number">
+        </div>
+        <div class="field">
+          <label>Machine</label>
+          <select id="filterCluster">
+            <option value="">Tất cả</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trạng thái</label>
+          <select id="filterStatus">
+            <option value="">Tất cả</option>
+            <option value="over">Quá hạn</option>
+            <option value="soon">Sắp đến hạn</option>
+            <option value="ok">Bình thường</option>
+          </select>
+        </div>
+        <div class="buttons">
+          <button class="btn-secondary" id="btnLoadExcel">🔄️Reload</button>
+          <button class="btn-primary" id="btnRecalc">Recalculate</button>
+          <button class="btn-primary" id="btnSaveExcel">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BẢNG -->
+    <div class="panel">
+      <div class="panel-title">Critical Control Tasks
+        <button class="btn-primary" id="btnAddRow" style="margin-left: 16px;">➕ Add Task</button>
+        <button class="btn-primary" id="btnDeleteRow" style="margin-left: 16px;">✖️Xóa dòng</button>
+        <button class="btn-primary" id="btnExport" style="margin-left: 16px;">Export file</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="tasksTable">
+          <thead>
+            <tr>
+              <th class="col-select">✔</th>
+              <th class="col-machine">Machine</th>
+              <th class="col-group">Group</th>
+              <th class="col-detail">Detail</th>
+              <th class="col-works">Works</th>
+              <th class="col-part">Part number</th>
+              <th class="col-qty">Qty</th>
+              <th class="col-est">Estimated</th>
+              <th class="col-do">Do</th>
+              <th class="col-next">Next Time</th>
+              <th class="col-remind">Remind</th>
+              <th class="col-make">Make date</th>
+              <th class="col-result">Result</th>
+              <th class="col-reason">Clear reason</th>
+              <th class="col-note">DoneBy</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-item"><span>Tổng task:</span> <span id="sumTotal">0</span></div>
+        <div class="summary-item"><span>Quá hạn:</span> <span id="sumOver">0</span></div>
+        <div class="summary-item"><span>Sắp đến hạn:</span> <span id="sumSoon">0</span></div>
+        <div class="summary-item"><span>Bình thường:</span> <span id="sumOk">0</span></div>
+      </div>
+
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="panel">
+      <div class="panel-title">Dashboard theo Line</div>
+      <div id="dashboardLines" class="dashboard-lines">
+        <!-- Render bằng JS -->
+      </div>
+      <!-- AUDIT HISTORY -->
+<div class="panel">
+  <div class="panel-title">Lịch sử thay đổi theo Line</div>
+
+  <div class="toolbar" style="gap:12px; align-items:flex-end;">
+    <div class="field">
+      <label>Giới hạn</label>
+      <select id="auditLimit">
+        <option value="50">50</option>
+        <option value="200" selected>200</option>
+        <option value="500">500</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-secondary" id="btnReloadAudit">🔄️ Reload history</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper" style="max-height: 420px; overflow:auto;">
+    <table id="auditTable">
+      <thead>
+        <tr>
+          <th style="min-width:160px; text-align: center;">Time</th>
+          <th style="min-width:140px;">User</th>
+          <th style="min-width:140px;">Action</th>
+          <th style="min-width:80px;">Row</th>
+          <th style="min-width:140px;">Field</th>
+          <th style="min-width:220px;">Old</th>
+          <th style="min-width:220px;">New</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="hint" style="padding:10px 16px; color:#666; font-size:13px;">
+    Ghi lại: thêm/xóa dòng, sửa từng field, và thay đổi Giờ máy chạy.
+  </div>
+</div>
+    </div>
+    
+  </div>
+
+  <script src="/public/CCTR/critical-control.js"></script>
+</body>
+
+</html>

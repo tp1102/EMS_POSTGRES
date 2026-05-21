@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Report - Tuần</title>
+
+  <!-- CHỈ DÙNG 1 FILE CSS -->
+  <link rel="stylesheet" href="/public/REPORT/report-weekly.css" />
+</head>
+
+<body>
+  <div class="rep-wrap">
+    <!-- TOPBAR -->
+    <section class="rep-topbar">
+      <header class="rep-hero">
+        <div class="rep-title">
+          <h1>Báo cáo</h1>
+          <p>Tổng hợp tuần từ dữ liệu nhập theo ngày</p>
+        </div>
+
+        <div class="rep-filters repw-filters">
+          <!-- Week navigation (TOPBAR ONLY) -->
+          <div class="repw-weekctrl">
+            <div class="repw-weeklabel">
+              <div class="k">Tuần</div>
+              <div class="v" id="repWeekLabel">—</div>
+              <div class="s" id="repWeekRange">—</div>
+            </div>
+
+            <div class="repw-weekbtns">
+              <button class="rep-btn" id="repWeekPrev" type="button">← Tuần trước</button>
+              <button class="rep-btn" id="repWeekToday" type="button">Hôm nay</button>
+              <button class="rep-btn" id="repWeekNext" type="button">Tuần sau →</button>
+              <button class="rep-btn primary" id="repWeekReload" type="button">Tải lại</button>
+            </div>
+
+            <!-- anchor date (ẩn) -->
+            <input id="repWeekAnchor" type="date" style="display:none;" />
+          </div>
+
+          <!-- Admin: supervisor -->
+          <div class="rep-field" id="repSupervisorField" style="display:none;">
+            <label for="repSupervisor">Giám sát</label>
+            <select id="repSupervisor"></select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <div class="rep-cards">
+        <a class="rep-cardtab" href="/public/REPORT/report.html">
+          <div class="t">Ngày</div>
+          <div class="s">Daily report</div>
+        </a>
+        <button class="rep-cardtab is-active" type="button">
+          <div class="t">Tuần</div>
+          <div class="s">Weekly dashboard</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- CONTENT -->
+    <section class="rep-stack">
+      <section class="rep-panel">
+        <div class="rep-panelhead repw-head">
+          <div>
+            <h3>Weekly Dashboard</h3>
+          </div>
+          <div class="rep-badges">
+            <span class="rep-badge" id="repWeekMeta">—</span>
+          </div>
+        </div>
+
+        <!-- ✅ 2 cột: LEFT = issues, RIGHT = dashboard -->
+        <div class="repw-layout">
+          <!-- LEFT: ONLY TOP ISSUES -->
+          <aside class="repw-side">
+            <div class="rep-box repw-mini">
+              <div class="repw-miniTitle">Top issues</div>
+              <div class="repw-miniSub">Top lý do & line</div>
+              <div class="repw-miniList" id="repTopReasons"></div>
+            </div>
+          </aside>
+
+          <!-- RIGHT -->
+          <main class="repw-main">
+            <!-- KPIs -->
+            <div class="repw-kpis" id="repWeekKpis">
+              <div class="repw-kpi">
+                <div class="t">LE TB</div>
+                <div class="v" id="kpiAvgLe">—</div>
+                <div class="s">avg tuần</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">EPL TB</div>
+                <div class="v" id="kpiAvgEpl">—</div>
+                <div class="s">avg tuần</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Số lần sản xuất</div>
+                <div class="v" id="kpiProducing">—</div>
+                <div class="s">total tuần</div>
+              </div>
+              <div class="repw-kpi warn">
+                <div class="t">Số lần không đạt</div>
+                <div class="v" id="kpiFail">—</div>
+                <div class="s">LE dưới ngưỡng</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Downtime</div>
+                <div class="v" id="kpiDowntime">—</div>
+                <div class="s">phút (sum)</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Tần suất</div>
+                <div class="v" id="kpiFreq">—</div>
+                <div class="s">sum</div>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="repw-charts">
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Trend LE / EPL theo ngày</div>
+                    <div class="repw-cardSub">Mon → Sun</div>
+                  </div>
+                  <div class="repw-chip" id="repTrendNote">—</div>
+                </div>
+                <div class="repw-canvasWrap">
+                  <canvas id="repWeekTrendChart"></canvas>
+                </div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Downtime theo ngày</div>
+                    <div class="repw-cardSub">Tổng stopMinutes</div>
+                  </div>
+                  <div class="repw-chip" id="repDownNote">—</div>
+                </div>
+                <div class="repw-canvasWrap">
+                  <canvas id="repWeekDownChart"></canvas>
+                </div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Line không đạt theo ngày</div>
+                    <div class="repw-cardSub">Count fail (LE &lt; ngưỡng)</div>
+                  </div>
+                  <div class="repw-chip" id="repFailNote">—</div>
+                </div>
+                <div class="repw-canvasWrap">
+                  <canvas id="repWeekFailChart"></canvas>
+                </div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Top line (tuần)</div>
+                    <div class="repw-cardSub">Worst LE + Downtime</div>
+                  </div>
+                </div>
+
+                <div class="repw-tableWrap">
+                  <table class="rep-table repw-table">
+                    <thead>
+                      <tr>
+                        <th style="width:90px;">Line</th>
+                        <th style="width:120px;">LE TB</th>
+                        <th style="width:120px;">EPL TB</th>
+                        <th style="width:140px;">Downtime</th>
+                        <th style="width:110px;">Fail days</th>
+                      </tr>
+                    </thead>
+                    <tbody id="repTopLinesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+    </section>
+
+    <div class="rep-toast" id="repToast" aria-live="polite"></div>
+  </div>
+
+  <script src="/public/REPORT/report-weekly.js" defer></script>
+</body>
+</html>

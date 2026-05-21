@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giám sát - Giao ca</title>
+  <link rel="icon" type="image/png" href="/public/icons/ems-logo.png">
+  <link rel="apple-touch-icon" href="/public/icons/ems-logo.png">
+  <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+
+<body>
+  <div id="notifyPopup">
+    <div class="box">
+      <h3>🔔 Cho phép nhận thông báo</h3>
+      <p>Để EMS thông báo khi có nhiệm vụ mới</p>
+      <button id="btnAllowNotify">Cho phép</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h2>Bảng điều khiển - Giám sát</h2>
+        <div id="weeklyTasksWidget"></div>
+
+        <p id="who" style="margin:0; font-weight:600; color:#334155; font-size:15px;"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="hist">Lịch sử giao ca</button>
+        <button class="tab-btn" data-tab="adjust">Lịch sử chỉnh sửa &amp; Chỉnh thời gian</button>
+        <button class="tab-btn" data-tab="schedule">Sắp xếp lịch làm việc</button>
+        <button class="tab-btn" data-tab="tasks">Giao nhiệm vụ</button>
+        <button class="tab-btn" data-tab="improve">Đề xuất cải tiến</button>
+        <button class="tab-btn" data-tab="pmreport">Báo cáo sau bảo dưỡng</button>
+      </div>
+
+      <!-- TAB: LỊCH SỬ GIAO CA -->
+      <div id="hist">
+        <!-- Toolbar: Filters + Export (cùng hàng) -->
+        <div class="action-row" id="histToolbar"
+          style="gap:10px; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; margin:0 0 10px;">
+
+          <!-- Filters (bên trái) -->
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="form-group" style="min-width:150px;">
+              <label>Từ ngày</label>
+              <input type="date" id="histFromDate">
+            </div>
+
+            <div class="form-group" style="min-width:150px;">
+              <label>Đến ngày</label>
+              <input type="date" id="histToDate">
+            </div>
+
+            <div class="form-group" style="min-width:120px;">
+              <label>Line</label>
+              <select id="histLine">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="min-width:160px;">
+              <label>Nhân viên</label>
+              <select id="histEmployee">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="min-width:140px;">
+              <label>Ca</label>
+              <select id="histShift">
+                <option value="">Tất cả</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Actions (bên phải) -->
+          <div style="display:flex; gap:10px; align-items:flex-end;">
+            <button class="btn-secondary" type="button" onclick="resetHistFilters()">Xóa lọc</button>
+            <button class="btn-secondary" type="button" onclick="exportHandoverHistory()">Xuất Excel</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <div class="table-wrapper">
+            <table class="table-modern" id="tableHist">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Line</th>
+                  <th>Nhân viên</th>
+                  <th>Ca</th>
+                  <th>Nộp lúc</th>
+                  <th>Nội dung giao ca</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- ===================== BIỂU ĐỒ (TAB LỊCH SỬ GIAO CA) ===================== -->
+        <div class="card-form" style="margin-top:14px;">
+          <div class="form-row" style="align-items:flex-end; gap:10px; flex-wrap:wrap;">
+            <div class="form-group" style="min-width:180px;">
+              <label>Chọn tuần</label>
+              <input type="week" id="histWeek">
+            </div>
+
+            <div class="form-group" style="min-width:260px;">
+              <label>Khoảng tuần</label>
+              <div id="histWeekRangeText" class="text-muted"
+                style="font-weight:600; padding:10px 12px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                —
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr; gap:12px; margin-top:10px;">
+            <div class="card-form" style="padding:12px;">
+              <div style="font-weight:700; margin-bottom:6px;">So sánh Nhận ca và Giao ca</div>
+              <div style="width:100%; overflow-x:auto;">
+                <canvas id="histLineChart" style="width:100%; height:280px;"></canvas>
+              </div>
+            </div>
+
+            <div class="card-form" style="padding:12px; max-width:520px;">
+              <div style="font-weight:700; margin-bottom:6px;">Tổng: Nhận ca và Giao ca</div>
+              <div style="max-width:420px; margin:0 auto;">
+                <canvas id="histDonutChart" style="width:100%; height:260px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB: CHỈNH GIỜ CA -->
+      <div id="adjust" style="display:none">
+        <div class="card-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mã nhân viên</label>
+              <input id="empId" type="text" placeholder="VD: 201001">
+            </div>
+            <div class="form-group">
+              <label>Ngày</label>
+              <input id="dateStr" type="date">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giờ bắt đầu ca</label>
+              <input id="startTime" type="time">
+            </div>
+            <div class="form-group">
+              <label>Giờ kết thúc ca</label>
+              <input id="endTime" type="time">
+            </div>
+          </div>
+
+          <button id="btnApply" class="btn-primary">Cập nhật giờ ca</button>
+        </div>
+
+        <p id="adjMsg" class="notice" style="display:none;margin-top:12px"></p>
+
+        <h3 style="margin-top:20px">Lịch sử chỉnh sửa</h3>
+        <div class="table-wrapper">
+          <table class="table-modern" id="tableAdj">
+            <thead>
+              <tr>
+                <th class="task-cancel-col" style="display:none;">Chọn</th>
+                <th>Ngày</th>
+                <th>Line</th>
+                <th>Nhân viên</th>
+                <th>Bắt đầu cũ</th>
+                <th>Kết thúc cũ</th>
+                <th>Bắt đầu mới</th>
+                <th>Kết thúc mới</th>
+                <th>Cập nhật lúc</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: SẮP XẾP LỊCH LÀM VIỆC -->
+      <div class="tab" id="schedule" style="display:none">
+
+        <!-- ADD NEW -->
+        <div class="card-form add-schedule-card">
+          <h3>➕ Thêm lịch làm việc</h3>
+
+          <!-- Hàng 1 -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nhân viên</label>
+              <select id="addEmp"></select>
+            </div>
+            <div class="form-group">
+              <label>Line</label>
+              <select id="addLine"></select>
+            </div>
+          </div>
+
+          <!-- Hàng 2 -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ngày</label>
+              <input type="date" id="addDate">
+            </div>
+            <div class="form-group">
+              <label>Ca</label>
+              <select id="addShiftName">
+                <option>Option</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hàng 3 -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Bắt đầu</label>
+              <input type="time" id="addStart">
+            </div>
+            <div class="form-group">
+              <label>Kết thúc</label>
+              <input type="time" id="addEnd">
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="addSchedule()">Thêm vào lịch</button>
+        </div>
+
+        <!-- FILTER + EXPORT -->
+        <div class="card-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Line</label>
+              <select id="scLine"></select>
+            </div>
+            <div class="form-group">
+              <label>Nhân viên</label>
+              <select id="scEmp"></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Từ ngày</label>
+              <input type="date" id="scFrom">
+            </div>
+            <div class="form-group">
+              <label>Đến ngày</label>
+              <input type="date" id="scTo">
+            </div>
+          </div>
+          <div class="action-row">
+            <button onclick="loadSchedule()" class="btn-primary">Tải lịch</button>
+            <button onclick="exportSchedule()" class="btn-secondary">Xuất Excel</button>
+
+            <!-- 👇 Nút import timesheet -->
+            <input type="file" id="tsFile" accept=".xls,.xlsx" style="display:none">
+            <button type="button" class="btn-secondary" onclick="triggerTimesheetUpload()">
+              IMPORT File
+            </button>
+            <button type="button" class="btn-secondary" onclick="importTimesheetFromApi()">
+              IMPORT CMMS
+            </button>
+          </div>
+
+          <!-- CHẾ ĐỘ THAO TÁC (ngoài bảng) -->
+          <div class="action-row" id="scheduleModeRow" style="gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="btnScheduleViewMode">Chế độ xem</button>
+            <button type="button" class="btn-secondary" id="btnScheduleEditMode">Chế độ chỉnh sửa</button>
+            <button type="button" class="btn-secondary" id="btnScheduleDeleteMode"
+              style="border:1px solid #ef4444; color:#ef4444;">
+              Chế độ xoá
+            </button>
+            <button type="button" class="btn-primary" id="btnScheduleDeleteConfirm" style="display:none;">
+              Xác nhận xoá (0)
+            </button>
+            <button type="button" class="btn-secondary" id="btnScheduleDeleteCancel" style="display:none;">
+              Huỷ
+            </button>
+            <span id="scheduleModeHint" style="font-size:13px; color:#64748b;"></span>
+          </div>
+
+          <!-- CHỌN THÁNG (26 tháng trước -> 25 tháng này) + chuyển tháng -->
+          <div class="form-row" style="align-items:flex-end; gap:10px; flex-wrap:wrap;">
+            <div class="form-group" style="min-width:220px;">
+              <label>Tháng</label>
+              <div style="display:flex; gap:8px; align-items:center;align-self: center;">
+                <button type="button" class="btn-secondary" id="btnScPrevMonth" style="padding:6px 10px;">◀</button>
+                <input type="month" id="scMonth" style="height:38px;" />
+                <button type="button" class="btn-secondary" id="btnScNextMonth" style="padding:6px 10px;">▶</button>
+              </div>
+              <div id="scRangeLabel" style="font-size:12px; color:#64748b; margin-top:6px;align-self: anchor-center;">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TABLE LỊCH -->
+        <div class="table-scroll">
+          <div class="table-wrapper">
+            <table class="table-modern" id="tableSchedule">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: GIAO NHIỆM VỤ -->
+      <div id="tasks" style="display:none">
+
+        <h3 class="mt-3">📊 Dashboard nhiệm vụ</h3>
+        <div class="task-dash">
+
+          <!-- Filters -->
+          <div class="form-row task-dash-filters" style="align-items:flex-end; gap:10px; flex-wrap:wrap;">
+            <div class="form-group" style="min-width:150px;">
+              <label>Từ ngày</label>
+              <input type="date" id="taskFromDate">
+            </div>
+
+            <div class="form-group" style="min-width:150px;">
+              <label>Đến ngày</label>
+              <input type="date" id="taskToDate">
+            </div>
+
+            <div class="form-group" style="min-width:140px;">
+              <label>Line</label>
+
+              <select id="taskLineFilter" multiple class="task-multi multi-dd-source"
+                style="min-height:110px;; display:none;">
+                <option value="">Tất cả</option>
+              </select>
+              <div class="multi-dd" data-select="taskLineFilter">
+                <button type="button" class="multi-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-dd-text">Tất cả</span>
+                  <span class="multi-dd-caret">▾</span>
+                </button>
+                <div class="multi-dd-panel" role="listbox" aria-multiselectable="true">
+                  <!-- JS will render checkbox options here -->
+                </div>
+              </div>
+
+            </div>
+
+            <div class="form-group" style="min-width:180px;">
+              <label>Nhân viên</label>
+
+              <select id="taskEmployeeFilter" multiple class="task-multi multi-dd-source"
+                style="min-height:110px;; display:none;">
+                <option value="">Tất cả</option>
+              </select>
+              <div class="multi-dd" data-select="taskEmployeeFilter">
+                <button type="button" class="multi-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-dd-text">Tất cả</span>
+                  <span class="multi-dd-caret">▾</span>
+                </button>
+                <div class="multi-dd-panel" role="listbox" aria-multiselectable="true">
+                  <!-- JS will render checkbox options here -->
+                </div>
+              </div>
+
+            </div>
+
+            <div class="form-group" style="min-width:160px;">
+              <label>Ca</label>
+
+              <select id="taskShiftFilter" multiple class="task-multi multi-dd-source"
+                style="min-height:110px;; display:none;">
+                <option value="">Tất cả</option>
+              </select>
+              <div class="multi-dd" data-select="taskShiftFilter">
+                <button type="button" class="multi-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-dd-text">Tất cả</span>
+                  <span class="multi-dd-caret">▾</span>
+                </button>
+                <div class="multi-dd-panel" role="listbox" aria-multiselectable="true">
+                  <!-- JS will render checkbox options here -->
+                </div>
+              </div>
+
+            </div>
+
+            <div class="form-group" style="min-width:170px;">
+              <label>Trạng thái</label>
+
+              <select id="taskStatusFilter" multiple class="task-multi multi-dd-source"
+                style="min-height:110px;; display:none;">
+                <option value="">Tất cả</option>
+                <option value="done">Đã hoàn thành</option>
+                <option value="pending">Chưa hoàn thành</option>
+                <option value="overdue">Quá hạn</option>
+              </select>
+              <div class="multi-dd" data-select="taskStatusFilter">
+                <button type="button" class="multi-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-dd-text">Tất cả</span>
+                  <span class="multi-dd-caret">▾</span>
+                </button>
+                <div class="multi-dd-panel" role="listbox" aria-multiselectable="true">
+                  <!-- JS will render checkbox options here -->
+                </div>
+              </div>
+
+            </div>
+
+            <div class="form-group" style="flex:1; min-width:220px;">
+              <label>Tìm theo nội dung</label>
+              <input type="text" id="taskKeyword" placeholder="VD: vệ sinh, check, ...">
+            </div>
+
+            <div class="action-row" style="gap:10px; margin:0;">
+              <button type="button" class="btn-secondary" id="btnTaskResetFilters">Xóa lọc</button>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="task-dash-grid">
+            <div class="task-dash-panel">
+              <div class="task-dash-title">Tổng quan</div>
+              <div class="task-dash-sub">Done / Open / Overdue</div>
+              <div class="task-dash-canvas">
+                <canvas id="taskDashDonut"></canvas>
+              </div>
+            </div>
+
+            <div class="task-dash-panel">
+              <div class="task-dash-title">Theo ca</div>
+              <div class="task-dash-sub">Tỷ lệ hoàn thành theo ca</div>
+              <div class="task-dash-canvas">
+                <canvas id="taskDashShift"></canvas>
+              </div>
+            </div>
+
+            <div class="task-dash-panel wide">
+              <div class="task-dash-head">
+                <div>
+                  <div class="task-dash-title">Xu hướng</div>
+                  <div class="task-dash-sub">Được giao vs Hoàn thành</div>
+                </div>
+                <div class="task-dash-toggle" role="tablist" aria-label="Chọn chế độ xu hướng">
+                  <button type="button" class="task-dash-btn is-active" id="taskTrendDaily" aria-selected="true">Theo
+                    ngày</button>
+                  <button type="button" class="task-dash-btn" id="taskTrendWeekly" aria-selected="false">Theo
+                    tuần</button>
+                </div>
+              </div>
+              <div class="task-dash-canvas task-dash-canvas--trend">
+                <canvas id="taskDashTrend"></canvas>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <h3 class="mt-3">➕ Giao nhiệm vụ</h3>
+        <div class="card-form">
+          <div class="form-row">
+
+            <!-- Giữ lại select Line cũ (ẩn), để không ảnh hưởng code cũ nếu còn tham chiếu -->
+            <div class="form-group" style="display:none;">
+              <label>Line</label>
+              <select id="task-line" class="form-control"></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Line (thuộc quyền) cần giao</label>
+              <div id="task-lines-box" style="display:flex; flex-wrap:wrap; gap:10px;">
+                <!-- JS sẽ fill các checkbox -->
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ngày</label>
+              <input type="date" id="task-date" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Ca</label>
+              <select id="task-shift" class="form-control">
+                <option value="Ca sáng">Ca sáng</option>
+                <option value="Ca chiều">Ca chiều</option>
+                <option value="Ca đêm">Ca đêm</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Nhân viên</label>
+
+            <!-- Multi choice assignee (không chọn ai = giao cho tất cả) -->
+            <select id="task-employee" multiple class="task-multi multi-dd-source"
+              style="min-height:110px; display:none;">
+              <option value="">(Tất cả nhân viên trong ca)</option>
+            </select>
+            <div class="multi-dd" data-select="task-employee">
+              <button type="button" class="multi-dd-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="multi-dd-text">Tất cả</span>
+                <span class="multi-dd-caret">▾</span>
+              </button>
+              <div class="multi-dd-panel" role="listbox" aria-multiselectable="true">
+                <!-- JS will render checkbox options here -->
+              </div>
+            </div>
+
+            <div style="font-size:12px; color:#64748b; margin-top:6px;">
+              * Chọn ngày + ca trước, hệ thống sẽ lọc danh sách nhân viên đang làm ca đó. Nếu không chọn ai → giao cho
+              tất cả.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nhiệm vụ</label>
+
+            <div id="task-list-box">
+              <div class="task-row" style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <input class="task-input form-control" placeholder="Nhập nhiệm vụ" style="flex:1;">
+                <button type="button" class="delete-task-btn">✖</button>
+              </div>
+            </div>
+
+
+            <button type="button" id="btn-add-task-input" class="btn-secondary mt-1">
+              + Thêm dòng
+            </button>
+          </div>
+
+          <div class="form-check mt-2" style="
+                display:flex; 
+                align-items:center; 
+                gap:8px; 
+                margin-top:10px;">
+            <input type="checkbox" id="task-two-shifts" style="width:auto; height:auto;">
+            <label for="task-two-shifts" style="
+              white-space:nowrap;
+              padding:0;
+              margin:0;
+              font-weight:500;">Áp dụng cho 2 ca liên tiếp</label>
+          </div>
+
+          <button id="btn-assign-task" class="btn-primary mt-2">Giao nhiệm vụ</button>
+        </div>
+
+        <div id="task-list" class="mt-3"></div>
+
+        <h3 class="mt-3">📜 Lịch sử nhiệm vụ</h3>
+
+        <div id="taskCancelControls" class="mt-2"
+          style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom: 10px;">
+          <button id="btnTaskCancelMode" type="button" class="btn-secondary">🛑 Hủy nhiệm vụ</button>
+          <button id="btnTaskCancelConfirm" type="button" class="btn-primary"
+            style="display:none; background:#d32f2f;">Xác nhận hủy</button>
+          <button id="btnTaskCancelExit" type="button" class="btn-secondary" style="display:none;">Thoát</button>
+
+          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+            <input type="checkbox" id="chkShowCancelledTasks" style="width:auto; height:auto;">
+            Hiện nhiệm vụ đã hủy
+          </label>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table-modern" id="taskHistoryTable">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Nhân viên</th>
+                <th>Line</th>
+                <th>Ca</th>
+                <th>Nhiệm vụ</th>
+                <th>Hoàn thành</th>
+                <th>Tạo lúc</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- TAB: ĐỀ XUẤT CẢI TIẾN -->
+      <div id="improve" style="display:none">
+        <div class="card-form">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+              <div class="form-group" style="min-width:160px;">
+                <label>Trạng thái</label>
+                <select id="improveStatusFilter">
+                  <option value="">Tất cả</option>
+                  <option value="pending">Chờ duyệt</option>
+                  <option value="confirmed">Đã xác nhận</option>
+                  <option value="approved">Đã duyệt</option>
+                  <option value="rejected">Từ chối</option>
+                  <option value="neededit">Yêu cầu chỉnh sửa</option>
+                </select>
+              </div>
+              <div class="form-group" style="min-width:120px;">
+                <label>Line</label>
+                <select id="improveLineFilter">
+                  <option value="">Tất cả</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:1; min-width:220px;">
+                <label>Tìm kiếm</label>
+                <input type="text" id="improveKeyword" placeholder="mã / khu vực / máy / nội dung...">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:flex-end;">
+              <div class="improveWeekNav" id="improveWeekNavSup" style="margin-right:6px;">
+                <button type="button" class="improveWeekBtn" id="improveWeekPrevSup" aria-label="Tuần trước">‹</button>
+
+                <button type="button" class="improveWeekPill" id="improveWeekPillSup" aria-label="Chọn tuần">
+                  <div class="improveWeekTitle" id="improveWeekTitleSup">Tuần</div>
+                  <div class="improveWeekRange" id="improveWeekRangeSup">...</div>
+                </button>
+
+                <button type="button" class="improveWeekBtn" id="improveWeekNextSup" aria-label="Tuần sau">›</button>
+                <input type="week" id="improveWeekInputSup" class="improveWeekInput">
+              </div>
+
+              <button type="button" class="btn-secondary" id="btnImproveReload">Tải lại</button>
+              <button type="button" class="btn-primary" id="btnNewImproveSup" style="margin-left:6px;">+ Tạo cải
+                tiến</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <div class="table-wrapper">
+            <table class="table-modern" id="improveSupTable">
+              <thead>
+                <tr>
+                  <th>Tên cải tiến</th>
+                  <th>Ngày tạo</th>
+                  <th>Nhân viên</th>
+                  <th>Khu vực</th>
+                  <th>Line</th>
+                  <th>Máy</th>
+                  <th>Trạng thái</th>
+                  <th style="width:240px; text-align:center;">Hành động</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- POPUP: SỬA LỊCH -->
+  <div id="editPopup" class="popup" style="display:none;">
+    <div class="popup-content">
+      <h3>✏️ Sửa lịch làm việc</h3>
+
+      <input type="hidden" id="editEmpIdOld">
+      <input type="hidden" id="editDate">
+      <input type="hidden" id="editShiftId">
+
+      <label>Nhân viên</label>
+      <select id="editEmp"></select>
+
+      <label>Ca</label>
+      <input type="text" id="editShiftName">
+
+      <label>Bắt đầu</label>
+      <input type="time" id="editStart">
+
+      <label>Kết thúc</label>
+      <input type="time" id="editEnd">
+
+      <label>Line</label>
+      <select id="editLine"></select>
+
+      <div class="popup-actions">
+        <button onclick="applyEditSchedule()" class="btn-primary">Lưu</button>
+        <button onclick="closePopup()" class="btn-secondary">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP: CHI TIẾT GIAO CA (LỊCH SỬ GIAO CA) -->
+  <div id="histDetailPopup" class="popup" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+  ">
+    <div class="popup-content" style="
+      background:white;
+      padding:16px;
+      max-width:700px;
+      width:95%;
+      border-radius:10px;
+      position:relative;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    ">
+
+      <!-- NÚT ĐÓNG CỐ ĐỊNH GÓC PHẢI -->
+      <button onclick="closeHistDetail()" style="
+        position:absolute;
+        top:8px;
+        right:8px;
+        background:#f44336;
+        color:white;
+        border:none;
+        padding:4px 10px;
+        border-radius:6px;
+        cursor:pointer;
+        z-index:2;
+        width: fit-content
+      ">
+        X
+      </button>
+
+      <h3 style="margin:0 0 10px 0; padding-right:70px;">
+        Chi tiết giao ca
+      </h3>
+
+      <!-- KHỐI NỘI DUNG CUỘN -->
+      <div style="
+        max-height:75vh;
+        overflow-y:auto;
+        margin-top:8px;
+        padding-right:4px;
+      ">
+        <div id="histDetailContent">...</div>
+      </div>
+
+    </div>
+  </div>
+  <!-- Viewer phóng to ảnh giao ca (giống employee) -->
+  <div id="popupPhotoViewer" style="
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.75);
+      align-items:center;
+      justify-content:center;
+      z-index:10001;">
+    <img id="popupPhotoViewerImg" style="max-width:90%; max-height:90%; border-radius:8px;">
+    <button onclick="closePopupPhotoViewer()" style="
+        position:absolute;
+        top:10px;
+        right:10px;
+        background:#f44336;
+        color:#fff;
+        border:none;
+        padding:4px 10px;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:600;">
+      X
+    </button>
+  </div>
+
+  <!-- BÁO CÁO SAU BẢO DƯỠNG -->
+  <div id="pmreport" style="display:none;">
+    <div class="card card-shadow">
+      <div class="pmreport-toolbar">
+        <h2 class="card-title" style="margin:0;">Báo cáo sau bảo dưỡng</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <label style="font-weight:600;">Line</label>
+          <select id="pmSupLineFilter" class="input" style="min-width:160px;"></select>
+          <button type="button" id="btnPmSupReload" class="btn">Tải lại</button>
+          <button type="button" id="btnPmSupAdd" class="btn btn-primary">+ Thêm dòng</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper pmreport-table-wrap" style="margin-top:12px;">
+        <table class="table-modern pmreport-table" id="pmSupTable">
+          <thead>
+            <tr>
+              <th style="min-width:160px;">Người thực hiện</th>
+              <th style="width:140px;">Ngày làm</th>
+              <th style="width:120px;">Nghìn giờ</th>
+              <th style="width:160px;">Line</th>
+              <th style="width:180px;">Máy</th>
+              <th style="width:180px;">Cụm máy</th>
+              <th style="min-width:220px;">Mô tả</th>
+              <th style="min-width:140px;">Mã part</th>
+              <th style="min-width:220px;">Hành động</th>
+              <th style="min-width:240px;">Đề xuất giải pháp</th>
+              <th style="min-width:200px;">Hình ảnh</th>
+              <th style="min-width:200px;">Chú ý</th>
+              <th style="width:140px; text-align:center;"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP DUYỆT / TỪ CHỐI ĐỀ XUẤT CẢI TIẾN -->
+  <!-- MODAL: TẠO ĐỀ XUẤT CẢI TIẾN (SUPERVISOR) -->
+  <div id="improveCreateModalSup" style="
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display:none; align-items:center; justify-content:center; z-index:10001;">
+    <div style="
+    background:#fff; padding:16px; width:100%; max-width:10000px;
+    border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); position:relative;">
+      <button type="button" id="btnCloseImproveCreateSup" style="
+      position:absolute; top:8px; right:8px; background:#f44336; color:white;
+      border:none; padding:4px 10px; border-radius:6px; cursor:pointer; z-index:2;">
+        X
+      </button>
+
+      <h3 id="improveCreateTitleSup" style="margin:0 0 10px 0; padding-right:70px;">Tạo đề xuất cải tiến</h3>
+
+      <div id="improveExcelScrollerSup" style="
+      position:relative;
+      max-height:78vh;
+      overflow:auto;
+      border:1px solid #e5e7eb;
+      border-radius:10px;
+      background:#fff;">
+        <div style="padding:12px; color:#64748b;">Đang tải template...</div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-secondary" id="btnCancelImproveCreateSup">Huỷ</button>
+        <button type="button" class="btn-primary" id="btnSaveImproveCreateSup">Lưu đề xuất</button>
+      </div>
+
+      <style>
+        .excel-like-table {
+          border-collapse: collapse;
+          table-layout: fixed;
+          width: max-content;
+          background: #fff;
+        }
+
+        .excel-like-table td {
+          box-sizing: border-box;
+          padding: 2px 4px;
+          overflow: hidden;
+        }
+
+        .excel-input {
+          box-sizing: border-box;
+          padding: 2px 4px;
+          border: 1px solid rgba(59, 130, 246, 0.45);
+          outline: none;
+          background: rgba(255, 255, 255, 0.85);
+          border-radius: 6px;
+          font: inherit;
+          top: 57px;
+          left: 120px;
+          width: 500px;
+        }
+
+        .excel-textarea {
+          resize: none;
+        }
+
+        .excel-select {
+          background: rgba(255, 255, 255, 0.9);
+        }
+
+        .excel-photo-box {
+          box-sizing: border-box;
+          border: 1px dashed rgba(59, 130, 246, 0.6);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.85);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: absolute;
+          overflow: hidden;
+        }
+
+        .excel-photo-box img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+
+        .excel-photo-box button {
+          border: none;
+          background: #2563eb;
+          color: #fff;
+          padding: 6px 10px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 700;
+        }
+      </style>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM TRƯỚC FILE EXCEL (ADMIN/SUPERVISOR) -->
+  <div id="improvePreviewModalSup" style="
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display:none; align-items:center; justify-content:center; z-index:10003;">
+    <div style="
+    background:#fff; padding:16px; width:100%; max-width:1345px;
+    border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); position:relative;">
+      <button type="button" id="btnCloseImprovePreviewSup" style="
+      position:absolute; top:8px; right:8px; background:#f44336; color:white;
+      border:none; padding:4px 10px; border-radius:6px; cursor:pointer; z-index:2;">
+        X
+      </button>
+
+      <h3 id="improvePreviewTitleSup" style="margin:0 0 10px 0; padding-right:70px;">Xem trước đề xuất</h3>
+
+      <div id="improvePreviewScrollerSup" style="
+      position:relative;
+      max-height:78vh;
+      overflow:auto;
+      border:1px solid #e5e7eb;
+      border-radius:10px;
+      background:#fff;">
+        <div style="padding:12px; color:#64748b;">Đang tải...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="improveApprovePopup" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    align-items:center;
+    justify-content:center;
+    z-index:10002;">
+    <div
+      style="background:#fff; width:92%; max-width:720px; border-radius:10px; padding:16px; position:relative; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+      <button type="button" id="btnCloseImproveApprove" style="
+        position:absolute; top:8px; right:8px; background:#f44336; color:#fff;
+        border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-weight:700;">X</button>
+
+      <h3 style="margin:0 0 8px 0; padding-right:70px;">Duyệt đề xuất cải tiến</h3>
+      <div id="improveApproveMeta" style="font-size:13px; color:#475569; margin-bottom:10px;"></div>
+
+      <div class="form-group">
+        <label>Ý kiến / Ghi chú (Phòng ban)</label>
+        <textarea id="improveApproveComment" class="form-control" style="min-height:100px;"
+          placeholder="Nhập ý kiến duyệt / lý do từ chối / yêu cầu chỉnh sửa..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-secondary" id="btnImproveNeedEdit">Yêu cầu chỉnh sửa</button>
+        <button type="button" class="btn-secondary" id="btnImproveReject"
+          style="border:1px solid #ef4444; color:#ef4444;">Từ chối</button>
+        <button type="button" class="btn-primary" id="btnImproveApprove">Duyệt</button>
+      </div>
+    </div>
+  </div>
+  <!-- PM REPORT - IMAGE VIEWER (Zoom) -->
+  <div id="pmImgViewer" class="pmviewer" aria-hidden="true">
+    <div class="pmviewer__panel" role="dialog" aria-modal="true">
+      <div class="pmviewer__bar">
+        <div class="pmviewer__title">
+          <div>Ảnh báo cáo</div>
+          <span id="pmImgViewerMeta">0/0</span>
+        </div>
+        <div class="pmviewer__btns">
+          <button type="button" class="pmviewer__btn" data-act="prev">◀</button>
+          <button type="button" class="pmviewer__btn" data-act="next">▶</button>
+          <button type="button" class="pmviewer__btn" data-act="zoomout">–</button>
+          <button type="button" class="pmviewer__btn" data-act="zoomin">+</button>
+          <button type="button" class="pmviewer__btn" data-act="fit">Fit</button>
+          <button type="button" class="pmviewer__btn" data-act="close">✕</button>
+        </div>
+      </div>
+
+      <div class="pmviewer__stage" id="pmImgViewerStage">
+        <img id="pmImgViewerImg" class="pmviewer__img" alt="PM image">
+      </div>
+
+      <div class="pmviewer__strip" id="pmImgViewerStrip"></div>
+    </div>
+  </div>
+
+  <script src="/public/function/supervisor.js"></script>
+</body>
+
+</html>

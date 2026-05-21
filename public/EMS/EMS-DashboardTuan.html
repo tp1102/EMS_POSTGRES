@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EMS Dashboard Tuần</title>
+  <link rel="stylesheet" href="/public/css/weeklydash.css">
+  <script src="/public/lib/xlsx.full.min.js"></script>
+  <script src="/public/lib/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="header">
+    <div class="title">
+      <h1>WEEKLY DASHBOARD</h1>
+      <span class="badge">kpi</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <select id="metricSelect" class="select"></select>
+    <select id="yearSelect" class="select"></select>
+    <select id="weekSelect" class="select"></select>
+    <input id="searchInput" class="input" placeholder="Tìm theo tên nhân viên..." />
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h3 id="chartTitle">Biểu đồ</h3>
+      <canvas id="barChart" height="120"></canvas>
+    </div>
+    <div class="card" id="detailPanel">
+      <h3>Chi tiết nhân viên</h3>
+      <div id="detailBody">Chọn một cột để xem chi tiết…</div>
+    </div>
+    <div class="card" id="tableCard">
+      <h3>Dữ liệu chi tiết (theo bộ lọc)</h3>
+      <div id="dataTable"></div>
+    </div>
+  </div>
+
+
+  <script src="/public/function/EMS-DashboardTuan.js"></script>
+</body>
+
+</html>

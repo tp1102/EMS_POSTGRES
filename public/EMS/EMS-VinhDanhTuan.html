@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vinh danh</title>
+  <link rel="stylesheet" href="/public/css/vinhdanh.css" />
+</head>
+<body class="vd-body">
+  <div class="vd-bg">
+    <div class="vd-shell">
+      <header class="vd-header">
+        <div class="vd-brand">
+          <div class="vd-logoWrap">
+            <img class="vd-logo" src="/public/assets/th_true_milk_logo.png" alt="TH true MILK"
+                 onerror="this.style.display='none';document.querySelector('.vd-logoFallback').style.display='block';" />
+            <div class="vd-logoFallback" style="display:none;">TH</div>
+          </div>
+          <div class="vd-titleWrap">
+            <div class="vd-title" id="vdTitle">VINH DANH TUẦN</div>
+            <div class="vd-subtitle">MAINTENANCE DEPARTMENT • TH true MILK</div>
+          </div>
+        </div>
+
+        <div class="vd-controls">
+          <div class="vd-control">
+            <label>Cấp</label>
+            <select id="vdMode">
+              <option value="week">Tuần</option>
+              <option value="month">Tháng</option>
+              <option value="quarter">Quý</option>
+              <option value="year">Năm</option>
+            </select>
+          </div>
+          <div class="vd-control">
+            <label>Năm</label>
+            <select id="vdYear"></select>
+          </div>
+          <div class="vd-control" id="vdCtlWeek">
+            <label>Tuần</label>
+            <select id="vdWeek"></select>
+          </div>
+          <div class="vd-control" id="vdCtlMonth" style="display:none;">
+            <label>Tháng</label>
+            <select id="vdMonth"></select>
+          </div>
+          <div class="vd-control" id="vdCtlQuarter" style="display:none;">
+            <label>Quý</label>
+            <select id="vdQuarter"></select>
+          </div>
+
+          <button id="vdExportPoster" class="vd-btn">
+            Xuất poster
+          </button>
+        </div>
+      </header>
+
+      <main class="vd-main">
+        <section class="vd-section">
+          <div class="vd-sectionHead">
+            <div class="vd-sectionTitle">NHÂN VIÊN ĐIỂM CAO NHẤT</div>
+            <div class="vd-sectionHint">Tính theo Total</div>
+          </div>
+          <div id="vdTopHigh" class="vd-grid vd-grid-2"></div>
+        </section>
+
+        <section class="vd-section">
+          <div class="vd-sectionHead">
+            <div class="vd-sectionTitle">GIÁM SÁT ĐIỂM CAO NHẤT</div>
+            <div class="vd-sectionHint">Tính theo Total</div>
+          </div>
+          <div class="vd-centerRow">
+            <div id="vdTopSup" class="vd-grid vd-grid-1 vd-grid-compact"></div>
+          </div>
+        </section>
+
+        <section class="vd-section">
+          <div class="vd-sectionHead">
+            <div class="vd-sectionTitle">NHÂN VIÊN ĐIỂM THẤP NHẤT</div>
+            <div class="vd-sectionHint">Tính theo Total</div>
+          </div>
+          <div id="vdTopLow" class="vd-grid vd-grid-2"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/public/function/EMS-VinhDanhTuan.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/public/lib/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="/public/css/mainscreen.css">
+  <link rel="stylesheet" href="/public/css/line-machine.css">
+  <script src="/public/lib/html5-qrcode.min.js"></script>
+  <script src="/public/function/EMS-MainScreen.js" defer></script>
+  <title>EMS - Main Screen</title>
+</head>
+
+<body>
+  <div class="lm-app">
+    <header class="lm-topbar">
+      <div class="lm-title">
+        <div class="lm-title-main">EMS - LINE → MACHINE</div>
+      </div>
+
+      <div class="lm-actions">
+        <input id="searchBox" class="lm-input" placeholder="Tìm Line / Machine / Chi tiết / 11 mục / File..." />
+        <button id="btnHome" class="lm-btn">Home</button>
+        <button id="btnToggleEdit" class="lm-btn lm-btn-secondary" title="Bật chỉnh sửa để hiện nút Edit/Download">🔒 View</button>
+      </div>
+    </header>
+
+    <main class="lm-main">
+      <div class="lm-breadcrumb" id="breadcrumb"></div>
+
+      <!-- Lines: mỗi line = 1 row ngang machines -->
+      <section class="lm-lines" id="linesRows"></section>
+
+      <!-- Dock giữ panel sống khi re-render lines -->
+      <div id="lmDock" style="display:none;">
+        <!-- Selected machine -->
+        <section class="lm-machine" id="machineSection" style="display:none;">
+          <div class="lm-section-head">
+            <div>
+              <div class="lm-section-title2" id="machineTitle">Machine</div>
+              <div class="lm-section-sub" id="machineSub"></div>
+            </div>
+            <div class="lm-section-actions">
+              <button class="lm-btn" id="btnBack">Back</button>
+            </div>
+          </div>
+
+          <!-- 1) Chi tiết máy (components / areas) -->
+<div class="lm-block lm-block-components">
+  <div class="lm-subhead lm-subhead-row">
+    <span>CHI TIẾT MÁY</span>
+    <button class="lm-btn lm-btn-mini" id="btnAddComponent">+ Thêm chi tiết</button>
+  </div>
+  <div class="lm-row-scroll" id="machineDetailsRow"></div>
+
+  <!-- Panel hiển thị NGAY dưới hàng Chi tiết máy -->
+  <div class="lm-inline-host lm-inline-host-inner" id="componentPanelHost"></div>
+</div>
+
+<!-- 2) 11 mục thông tin -->
+<div class="lm-block lm-block-info" style="margin-top:12px;">
+  <div class="lm-subhead">THÔNG TIN (11 MỤC)</div>
+  <div class="lm-tabs" id="infoTabs" role="tablist"></div>
+
+  <!-- Panel hiển thị NGAY dưới hàng Thông tin -->
+  <div class="lm-inline-host lm-inline-host-inner" id="infoPanelHost"></div>
+</div>
+        </section>
+
+        <!-- Files + preview -->
+        <div class="lm-panel" id="filesPanel" style="display:none;">
+          <div class="lm-panel-head">
+            <div>
+              <div class="lm-panel-title" id="filesTitle">Files</div>
+              <div class="lm-panel-sub" id="filesSub"></div>
+            </div>
+            <div class="lm-panel-actions">
+              <input id="fileUpload" type="file" style="display:none" />
+              <button class="lm-btn lm-btn-mini" id="btnUploadFile" style="display:none">Tải file lên</button>
+            </div>
+          </div>
+
+          <div class="lm-files" id="fileList"></div>
+
+          <div class="lm-preview" id="previewBox" style="display:none;">
+            <div class="lm-preview-head">
+              <div class="lm-preview-title" id="previewTitle"></div>
+              <button class="lm-btn" id="btnClosePreview">Đóng preview</button>
+            </div>
+            <div class="lm-preview-body" id="previewContainer"></div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Button: QR -->
+  <button id="scanQRBtn" class="fab" title="Quét QR">
+    <img src="/public/icons/qr-code.png" alt="Quét mã QR" width="35" height="35">
+  </button>
+
+  <!-- QR Popup -->
+  <div id="qrPopup" class="popup-overlay">
+    <div class="popup-content" style="width:450px;max-width:90vw;">
+      <span class="popup-close" id="qrPopupClose">&times;</span>
+
+      <button id="switchCameraBtn" style="position:absolute; top:100px; right:10px; background:#2563eb; color:white;
+             padding:6px 10px; border:none; border-radius:6px; cursor:pointer;
+             display:none; z-index:10;">
+        🔄
+      </button>
+
+      <h3>Quét mã QR thiết bị</h3>
+      <div id="qrReader" style="width:100%;max-width:350px;margin:auto;"></div>
+      <div style="margin-top:10px; font-size:12px; color:#64748b;">
+        Gợi ý: QR có thể là <b>Machine ID</b> hoặc mã QR lưu trong <code>machine.json</code> (field <code>qr</code>).
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO Popup (per machine) -->
+  <div id="todoPopup" class="popup-overlay" style="display:none;">
+    <div class="popup-content todo-popup" role="dialog" aria-modal="true" aria-labelledby="todoTitle">
+      <span class="popup-close" id="todoPopupClose">&times;</span>
+      <h3 id="todoTitle" style="margin-top:0;">TODO LIST</h3>
+
+      <div class="todo-grid">
+        <div class="todo-card">
+          <div class="todo-card-title">Tỷ lệ hoàn thành</div>
+          <div class="todo-chart-wrap">
+            <canvas id="todoChart" width="220" height="220"></canvas>
+          </div>
+          <div class="todo-kpis" id="todoKpis"></div>
+        </div>
+
+        <div class="todo-card todo-card-table">
+          <div class="todo-card-title">Danh sách công việc</div>
+          <div class="todo-table-wrap">
+            <table class="todo-table" id="todoTable">
+              <thead>
+                <tr>
+                  <th style="width:60px;">#</th>
+                  <th class="todo-col-check">Done</th>
+                  <th>Task</th>
+                  <th style="width:120px;">Status</th>
+                  <th id="todoDeleteHead" style="width:70px;">Xoá</th>
+                </tr>
+              </thead>
+              <tbody id="todoTbody">
+                <tr><td colspan="5" class="todo-muted">Chọn máy để xem TODO</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="todo-actions">
+            <input id="todoNewText" class="todo-input" placeholder="Thêm công việc mới…" />
+            <button id="todoAddBtn" class="lm-btn">+ Add</button>
+            <input id="todoFile" class="todo-file" type="file" accept=".xlsx,.csv,.json" />
+            <button id="todoImportBtn" class="lm-btn lm-btn-secondary">⬆️ Import</button>
+          </div>
+          <div class="todo-muted" id="todoHint" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

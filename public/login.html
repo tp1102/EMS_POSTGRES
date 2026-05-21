@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#2563eb">
+</head>
+
+<body>
+  <div class="container">
+    <div class="card" style="max-width:480px;margin:40px auto;">
+      <h2>Đăng nhập hệ thống</h2>
+      <div>
+        <label>Tài khoản</label>
+        <input id="username" placeholder="Mã Nhân Viên">
+        <label>Mật khẩu</label>
+        <input id="password" type="password" placeholder="Mật Khẩu">
+        <button id="btnLogin" style="margin-top:12px">Đăng nhập</button>
+        <p id="msg" class="notice red" style="display:none;margin-top:12px"></p>
+      </div>
+      <p style="margin-top:12px;color:#64748b;font-size:13px">Powered by FreshMilk Team</p>
+    </div>
+  </div>
+  <script>
+    document.getElementById('btnLogin').onclick = async () => {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      const data = await res.json();
+      if (res.ok) {
+        location.href = '/menu';
+      } else {
+        const msg = document.getElementById('msg');
+        msg.style.display = 'block';
+        msg.textContent = data.error || 'Lỗi đăng nhập';
+      }
+    };
+  </script>
+</body>
+
+</html>

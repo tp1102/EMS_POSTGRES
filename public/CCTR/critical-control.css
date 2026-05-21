@@ -1,0 +1,250 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  margin: 0;
+  padding: 0;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px 40px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.03em;
+}
+
+.header span {
+  font-size: 12px;
+  color: #090a0b;
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 12px 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #374151;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+
+.field label {
+  margin-bottom: 2px;
+  color: #4b5563;
+}
+
+.field input,
+.field select {
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  min-width: 120px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* CHỈ áp dụng cho các nút của Critical */
+.btn-primary,
+.btn-secondary {
+  padding: 6px 10px;
+  border-radius: 9999px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  width:fit-content
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-height: 480px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: white;
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  background: #f9fafb;
+  z-index: 1;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 4px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 600;
+  color: #4b5563;
+  text-align: center;
+}
+
+tr:nth-child(even) td {
+  background: #f9fafb;
+}
+
+td input,
+td select,
+td textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 4px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: white;
+}
+
+td input[readonly] {
+  background: #f3f4f6;
+  border-style: dashed;
+  color: #4b5563;
+}
+
+.summary-bar {
+  display: flex;
+  gap: 24px;
+  font-size: 12px;
+  margin-top: 10px;
+  color: #4b5563;
+}
+
+.summary-item span:first-child {
+  font-weight: 600;
+}
+
+/* màu trạng thái Remind */
+.remind-ok {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.remind-soon {
+  color: #ca8a04;
+  font-weight: 600;
+}
+
+.remind-over {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/****************************************
+ *  WIDTH TỪNG CỘT (CÁCH 2 – DÙNG CLASS)
+ ****************************************/
+
+.col-machine { min-width: 110px; width: 110px; }
+.col-group { min-width: 130px; width: 130px; }
+.col-detail { min-width: 150px; width: 150px; }
+.col-works { min-width: 220px; width: 220px; }
+.col-part { min-width: 85px; width: 85px; }
+.col-qty { min-width: 70px; width: 70px; text-align: center; }
+
+.col-est { min-width: 90px; width: 90px; }
+.col-next { min-width: 90px; width: 90px; }
+.col-do { min-width: 90px; width: 90px; }
+.col-remind { min-width: 90px; width: 90px; }
+
+.col-make { min-width: 120px; width: 120px; }
+.col-result { min-width: 90px; width: 90px; }
+.col-reason { min-width: 200px; width: 200px; }
+.col-note { min-width: 220px; width: 220px; }
+
+/* Ẩn nút tăng/giảm của number khi readonly */
+.estimated-input[readonly]::-webkit-inner-spin-button,
+.estimated-input[readonly]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Chặn chuột hoàn toàn */
+.estimated-input[readonly] {
+    pointer-events: none;
+}
+
+/* màu nền theo Remind (tô toàn bộ hàng) */
+tr.remind-row-soon td { background: #f3de89 !important; }  /* vàng nhạt */
+tr.remind-row-over td { background: #f3b0b0 !important; }  /* đỏ nhạt */
+tr.remind-row-ok td { background: #b8fadcb3 !important; }   /* xanh nhạt */
+
+/* để nền hàng hiển thị xuyên qua input/select */
+tr.remind-row-soon td input,
+tr.remind-row-soon td select,
+tr.remind-row-soon td textarea,
+tr.remind-row-over td input,
+tr.remind-row-over td select,
+tr.remind-row-over td textarea {
+  background: transparent;
+}
+
+/* readonly vẫn giữ dashed border nhưng nền trong suốt */
+tr.remind-row-soon td input[readonly],
+tr.remind-row-over td input[readonly] {
+  background: transparent;
+}
+
+/* readonly vẫn giữ dashed border nhưng nền trong suốt */
+tr.result-done td input[readonly],
+tr.result-notdone td input[readonly],
+tr.result-unknown td input[readonly] {
+  background: transparent;
+}

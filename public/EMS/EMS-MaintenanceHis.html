@@ -1,0 +1,45 @@
+<link rel="stylesheet" href="/public/css/maintenancehis.css">
+<script src="/public/lib/xlsx.full.min.js"></script>
+<script src="/public/function/EMS-MaintenanceHis.js" defer></script>
+
+<div class="ems-maintenanceHis">
+  <h2>MAINTENANCE HISTORY</h2>
+
+  <!-- Bộ lọc -->
+  <div class="filter-bar" style="margin-bottom: 10px; display: flex; gap: 10px; align-items: center;">
+    <div>
+      <label>LINE:</label>
+      <select id="filterLine">
+        <option value="">Tất cả</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Người Thực hiện</label>
+      <select id="filterbywho">
+        <option value="">Tất cả</option>
+      </select>
+    </div>
+    <div>
+      <label>Status:</label>
+      <select id="filterStatus">
+        <option value="">Tất cả</option>
+        <option value="Còn hạn">Unconfirmed</option>
+        <option value="Sắp tới hạn">Confirmed</option>
+        <option value="Đã quá hạn">Pending</option>
+      </select>
+    </div>
+    <button id="clearFilters"
+      style="background:#2563eb;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">
+      Xóa bộ lọc
+    </button>
+  </div>
+
+  <div class="ems-table-container">
+    <table id="excelTable">
+      <thead id="excelHeader"></thead>
+      <tbody id="excelBody"></tbody>
+    </table>
+  </div>
+
+</div>

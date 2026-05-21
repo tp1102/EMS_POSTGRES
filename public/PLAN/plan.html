@@ -1,0 +1,84 @@
+<div class="plan-wrap">
+  <div class="plan-topbar">
+    <div class="plan-title">PLAN</div>
+
+    <div class="plan-controls">
+      <label class="plan-label">Năm
+        <select id="plYear"></select>
+      </label>
+
+      <label class="plan-label" id="plViewWrap">Chế độ
+        <select id="plView">
+          <option value="year">Năm → tạo target quý</option>
+          <option value="quarter">Quý → tạo target tháng</option>
+          <option value="month">Tháng → tạo target tuần</option>
+          <option value="week">Tuần → tạo target ngày</option>
+        </select>
+      </label>
+
+      <label class="plan-label" id="plQuarterWrap" style="display:none;">
+        Quý
+        <select id="plQuarter">
+          <option value="1">Q1</option>
+          <option value="2">Q2</option>
+          <option value="3">Q3</option>
+          <option value="4">Q4</option>
+        </select>
+      </label>
+
+      <label class="plan-label" id="plMonthWrap" style="display:none;">
+        Tháng
+        <select id="plMonth"></select>
+      </label>
+
+      <button class="plan-btn" id="plRefresh">↻ Tải lại</button>
+    </div>
+  </div>
+
+  <div class="pl-tabs">
+    <button class="pl-tab is-active" id="plTabBtnCharts">Đồ thị</button>
+    <button class="pl-tab" id="plTabBtnPlan">Kế hoạch</button>
+  </div>
+
+  <div id="plError" class="plan-error" style="display:none"></div>
+
+  <!-- Tab: Plan -->
+  <div id="plTabPlan" class="plan-tabpage" style="display:none">
+    <div id="plContent" class="plan-content"></div>
+  </div>
+
+  <!-- Tab: Charts -->
+  <div id="plTabCharts" class="plan-tabpage">
+    <div class="pl-chart-filters">
+      <label class="plan-label">Khu vực
+        <select id="plChartArea"></select>
+      </label>
+
+      <label class="plan-label">Line
+        <select id="plChartLine"></select>
+      </label>
+
+      <button class="plan-btn plan-btn-ghost" id="plChartReset">Reset lọc</button>
+    </div>
+
+    <div id="plChartSummary" class="pl-summary"></div>
+    <div id="plChartGrid" class="pl-chart-grid"></div>
+  </div>
+
+  <!-- Modal -->
+  <div id="plModal" class="plan-modal" style="display:none">
+    <div class="plan-modal-card">
+      <div class="plan-modal-head">
+        <div id="plModalTitle" class="plan-modal-title">Thêm target</div>
+        <button class="plan-btn plan-btn-ghost" id="plModalClose">✕</button>
+      </div>
+      <div id="plModalBody" class="plan-modal-body"></div>
+      <div class="plan-modal-foot">
+        <button class="plan-btn plan-btn-ghost" id="plModalCancel">Huỷ</button>
+        <button class="plan-btn" id="plModalOk">Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="/public/PLAN/plan.css" />

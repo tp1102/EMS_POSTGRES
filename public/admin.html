@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Tasks</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="stylesheet" href="/public/css/admin.css">
+</head>
+
+<body>
+  <div class="adm-wrap">
+    <!-- TOPBAR -->
+    <section class="adm-topbar">
+      <!-- HERO: tiêu đề + điều khiển tuần -->
+      <header class="adm-hero">
+        <div class="adm-title">
+          <h1>Giao nhiệm vụ trong tuần</h1>
+          <p>Admin tạo nhiệm vụ tuần cho <b>nhân viên</b> hoặc <b>giám sát</b>.</p>
+        </div>
+
+      </header>
+
+      <!-- TOOLBAR: filter + search + actions -->
+      <div class="adm-toolbar">
+        <div class="adm-toolbar-left">
+          <div class="adm-field-inline">
+            <label for="lineFilter">Line</label>
+            <select id="lineFilter">
+              <option value="">Tất cả Lines</option>
+            </select>
+          </div>
+
+          <div class="adm-field-inline">
+            <label for="roleFilter">Role</label>
+            <select id="roleFilter">
+              <option value="">Tất cả Roles</option>
+              <option value="employee">Nhân viên</option>
+              <option value="supervisor">Giám sát</option>
+            </select>
+          </div>
+
+          <!-- Preset tuần (tuỳ chọn, giữ lại để nhanh) -->
+          <div class="adm-field-inline">
+            <label for="weekSelect">Preset</label>
+            <select id="weekSelect">
+              <option value="this">Tuần này</option>
+              <option value="next">Tuần tới</option>
+              <option value="prev">Tuần trước</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="adm-toolbar-right">
+          <div class="adm-search">
+            <span class="adm-search-ic" aria-hidden="true">⌕</span>
+            <input id="search" placeholder="Tìm nhiệm vụ / người nhận…" />
+          </div>
+
+          <div class="adm-actionsbar">
+            <button class="adm-btn" id="btnBulk" type="button">Bulk Assign</button>
+            <button class="adm-btn primary" id="btnNew" type="button">+ Add Task</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLE + DASHBOARD (NO SIDEBAR) -->
+    <section class="adm-stack">
+      <!-- TASK TABLE -->
+      <section class="adm-card">
+        <div class="adm-cardhead">
+          <div>
+            <h3>Danh sách nhiệm vụ (tuần)</h3>
+
+          </div>
+          <div class="adm-week">
+            <div class="adm-field-inline">
+              <label for="weekPicker">Tuần</label>
+              <button class="adm-icon" id="prevWeekBtn" type="button" title="Tuần trước">‹</button>
+              <input id="weekPicker" type="week" />
+              <button class="adm-icon" id="nextWeekBtn" type="button" title="Tuần sau">›</button>
+            </div>
+            <div class="adm-weeklabel" id="weekLabel"></div>
+          </div>
+          <!-- KPI nhỏ ngay đầu bảng (giữ id cũ) -->
+          <div class="adm-kpis-inline">
+            <div class="adm-kpi-pill">
+              <div class="big" id="kpiTotal">0</div>
+              <div class="lbl">Tổng</div>
+            </div>
+            <div class="adm-kpi-pill warn">
+              <div class="big" id="kpiOpen">0</div>
+              <div class="lbl">Đang mở</div>
+            </div>
+            <div class="adm-kpi-pill good">
+              <div class="big" id="kpiDone">0</div>
+              <div class="lbl">Hoàn thành đúng hạn</div>
+            </div>
+            <div class="adm-kpi-pill late">
+              <div class="big" id="kpiDoneLate">0</div>
+              <div class="lbl">Done trễ hạn</div>
+            </div>
+          </div>
+
+          <div class="adm-tablewrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Nhiệm vụ</th>
+                  <th>Người nhận</th>
+                  <th>Line / Ca</th>
+                  <th>Hạn</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+      </section>
+
+      <!-- DASHBOARD (ngay dưới bảng) -->
+      <section class="adm-card" id="admDashboard">
+        <div class="adm-cardhead">
+          <div>
+            <h3>Dashboard tuần</h3>
+            <p class="adm-sub">
+              Tự cập nhật theo <b>tuần đang chọn</b> và <b>bộ lọc</b> (line/role/search).
+            </p>
+          </div>
+
+          <div class="adm-dashmeta">
+            <span class="adm-badge-lite" id="dashWeekText">Tuần: —</span>
+            <span class="adm-badge-lite" id="dashRangeText">Khoảng: —</span>
+          </div>
+        </div>
+
+        <!-- KPI chi tiết -->
+        <div class="adm-dash-kpis">
+          <div class="adm-dash-kpi">
+            <div class="k">Tổng nhiệm vụ</div>
+            <div class="v" id="dashTotal">0</div>
+            <div class="s" id="dashTotalSub">—</div>
+          </div>
+
+          <div class="adm-dash-kpi good">
+            <div class="k">Đã xong</div>
+            <div class="v" id="dashDone">0</div>
+            <div class="s" id="dashDoneRate">Tỷ lệ: 0%</div>
+          </div>
+
+          <div class="adm-dash-kpi warn">
+            <div class="k">Đang mở</div>
+            <div class="v" id="dashOpen">0</div>
+            <div class="s" id="dashOverdue">Quá hạn: 0</div>
+          </div>
+
+          <div class="adm-dash-kpi bad">
+            <div class="k">Đã hủy</div>
+            <div class="v" id="dashCancelled">0</div>
+            <div class="s" id="dashCancelNote">—</div>
+          </div>
+        </div>
+
+        <!-- GRID CHARTS -->
+        <div class="adm-dash-grid">
+          <!-- 1) Role x Status -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Nhân viên vs Giám sát (Done/Open/Cancelled)</div>
+            <div class="adm-dash-sub">Stacked bar theo role.</div>
+            <div id="dashRoleBars" class="adm-rolebars">
+              <canvas id="dashRoleChart" class="adm-chart" height="180"></canvas>
+            </div>
+          </div>
+
+          <!-- 2) Completion donut -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Tỷ lệ hoàn thành</div>
+            <div class="adm-dash-sub">Tính trên (Tổng - Hủy).</div>
+            <div class="adm-donutrow">
+              <div id="dashDonut" class="adm-donut">
+                <canvas id="dashDonutChart" class="adm-chart" height="180"></canvas>
+              </div>
+              <div class="adm-donutlegend">
+                <div><span class="dot good"></span> Done: <b id="dashDonutDone">0</b></div>
+                <div><span class="dot warn"></span> Open: <b id="dashDonutOpen">0</b></div>
+                <div><span class="dot bad"></span> Overdue: <b id="dashDonutOverdue">0</b></div>
+                <div><span class="dot bad"></span> Cancel: <b id="dashDonutCancel">0</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) Priority -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Phân bố mức ưu tiên</div>
+            <div class="adm-dash-sub">Critical / High / Normal.</div>
+            <div id="dashPriorityBars" class="adm-hbars">
+              <canvas id="dashPriorityChart" class="adm-chart" height="200"></canvas>
+            </div>
+          </div>
+
+          <!-- 4) Theo Line -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Nhiệm vụ theo Line</div>
+            <div class="adm-dash-sub">Top lines theo tổng nhiệm vụ.</div>
+            <div id="dashLineBars" class="adm-hbars">
+              <canvas id="dashLineChart" class="adm-chart" height="220"></canvas>
+            </div>
+          </div>
+
+          <!-- 5) Theo ngày trong tuần -->
+          <div class="adm-dash-panel wide">
+            <div class="adm-dash-title">Theo ngày (Th2 → CN)</div>
+            <div id="dashDow" class="adm-weekbars">
+              <canvas id="dashDowChart" class="adm-chart" height="180"></canvas>
+            </div>
+          </div>
+
+          <!-- 5.5) Tỷ lệ hoàn thành theo ca -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Tỷ lệ hoàn thành theo ca</div>
+            <div class="adm-dash-sub">Stacked bar theo ca (Done/Open/Overdue).</div>
+            <div id="dashShift" class="adm-hbars">
+              <canvas id="dashShiftChart" class="adm-chart" height="220"></canvas>
+            </div>
+          </div>
+
+          <!-- 5.6) Xu hướng giao vs hoàn thành -->
+          <div class="adm-dash-panel wide">
+            <div class="adm-dash-title">Xu hướng giao vs hoàn thành</div>
+            <div class="adm-dash-sub">Toggle theo ngày/tuần • dựa theo due date.</div>
+            <div class="adm-toggle-row" style="margin:6px 0 10px">
+              <button class="adm-toggle-btn is-active" id="dashTrendDay" type="button">Theo ngày</button>
+              <button class="adm-toggle-btn" id="dashTrendWeek" type="button">Theo tuần</button>
+            </div>
+            <div id="dashTrend" class="adm-trend">
+              <canvas id="dashTrendChart" class="adm-chart" height="220"></canvas>
+            </div>
+          </div>
+
+          <!-- 6) Quá hạn + Top người nhận -->
+          <div class="adm-dash-panel">
+            <div class="adm-dash-title">Quá hạn (Open)</div>
+            <div class="adm-dash-sub">Danh sách open và due < hôm nay.</div>
+                <div id="dashOverdueList" class="adm-list"></div>
+            </div>
+
+            <div class="adm-dash-panel">
+              <div class="adm-dash-title">Top người nhận</div>
+              <div class="adm-dash-sub">Tổng / Done / Open.</div>
+              <div class="adm-mini" id="workloadList" style="display:none"></div>
+              <div id="dashAssignees" class="adm-hbars">
+                <canvas id="dashAssigneeChart" class="adm-chart" height="240"></canvas>
+              </div>
+            </div>
+          </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- MODALS GIỮ NGUYÊN (copy từ file cũ) -->
+  <!-- Modal: Create (single) -->
+  <div class="adm-backdrop" id="backdrop" aria-hidden="true">
+    <div class="adm-modal" role="dialog" aria-modal="true">
+      <header>
+        <div>
+          <h4>Tạo nhiệm vụ tuần</h4>
+          <p>Chỉ cần chọn <b>người nhận</b>. Line tự lấy theo user.</p>
+        </div>
+        <button class="adm-iconbtn" id="btnClose" type="button" title="Đóng">✕</button>
+      </header>
+      <div class="content">
+        <div class="adm-formgrid">
+          <div class="adm-field">
+            <label>Tiêu đề nhiệm vụ</label>
+            <input id="fTitle" placeholder="VD: Kiểm tra dầu bơm, vệ sinh khu vực…" />
+          </div>
+          <div class="adm-field">
+            <label>Ưu tiên</label>
+            <select id="fPriority">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="adm-field">
+            <label>Người nhận</label>
+            <select id="fAssignee"></select>
+          </div>
+
+          <div class="adm-field">
+            <label>Ca (tuỳ chọn)</label>
+            <select id="fShift">
+              <option value="">Không gắn ca</option>
+              <option>HC</option>
+              <option>SX</option>
+              <option>V</option>
+            </select>
+          </div>
+
+          <div class="adm-field">
+            <label>Hạn hoàn thành</label>
+            <input id="fDue" type="datetime-local" />
+          </div>
+
+          <div class="adm-field">
+            <label>Nhắc qua Push</label>
+            <div class="adm-chips" id="chipRow">
+              <span class="adm-chip on" data-min="15">Trước 15 phút</span>
+              <span class="adm-chip" data-min="30">Trước 30 phút</span>
+              <span class="adm-chip" data-min="60">Trước 60 phút</span>
+              <span class="adm-chip" data-min="0">Không nhắc</span>
+            </div>
+          </div>
+
+          <div class="adm-field" style="grid-column:1/-1">
+            <label>Mô tả / Checklist</label>
+            <textarea id="fDesc" placeholder="- Bước 1…&#10;- Bước 2…"></textarea>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <button class="adm-btn" id="btnCancel" type="button">Huỷ</button>
+        <button class="adm-btn primary" id="btnCreate" type="button">Tạo nhiệm vụ</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Assign -->
+  <div class="adm-backdrop" id="bulkBackdrop" aria-hidden="true">
+    <div class="adm-modal" role="dialog" aria-modal="true">
+      <header>
+        <div>
+          <h4>Bulk Assign (giao hàng loạt)</h4>
+          <p>Tạo cùng 1 nhiệm vụ cho <b>nhiều người</b> trong tuần.</p>
+        </div>
+        <button class="adm-iconbtn" id="bulkClose" type="button" title="Đóng">✕</button>
+      </header>
+      <div class="content">
+        <div class="adm-formgrid">
+          <div class="adm-field">
+            <label>Tiêu đề nhiệm vụ</label>
+            <input id="bTitle" placeholder="VD: Kiểm tra 5S, vệ sinh, báo cáo…" />
+          </div>
+          <div class="adm-field">
+            <label>Ưu tiên</label>
+            <select id="bPriority">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label>Ca (tuỳ chọn)</label>
+            <select id="bShift">
+              <option value="">Không gắn ca</option>
+              <option>HC</option>
+              <option>SX</option>
+              <option>V</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label>Hạn hoàn thành</label>
+            <input id="bDue" type="datetime-local" />
+          </div>
+
+          <div class="adm-field">
+            <label>Nhắc qua Push</label>
+            <div class="adm-chips" id="bChipRow">
+              <span class="adm-chip on" data-min="15">Trước 15 phút</span>
+              <span class="adm-chip" data-min="30">Trước 30 phút</span>
+              <span class="adm-chip" data-min="60">Trước 60 phút</span>
+              <span class="adm-chip" data-min="0">Không nhắc</span>
+            </div>
+          </div>
+
+          <div class="adm-field" style="grid-column:1/-1">
+            <label>Chọn người nhận</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <input id="bSearch" placeholder="Tìm tên…" style="flex:1;min-width:240px" />
+              <select id="bRole" style="min-width:200px">
+                <option value="">Tất cả vai trò</option>
+                <option value="employee">Nhân viên</option>
+                <option value="supervisor">Giám sát</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button class="adm-btn" id="bSelectAll" type="button">Chọn tất cả</button>
+              <button class="adm-btn" id="bClearAll" type="button">Bỏ chọn</button>
+            </div>
+            <div class="adm-userlist" id="bUserList"></div>
+            <div class="adm-help">Tick chọn nhiều người → bấm “Tạo hàng loạt”.</div>
+          </div>
+
+          <div class="adm-field" style="grid-column:1/-1">
+            <label>Mô tả / Checklist</label>
+            <textarea id="bDesc" placeholder="- Bước 1…&#10;- Bước 2…"></textarea>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <button class="adm-btn" id="bulkCancel" type="button">Huỷ</button>
+        <button class="adm-btn primary" id="bulkCreate" type="button">Tạo hàng loạt</button>
+      </footer>
+    </div>
+  </div>
+
+</body>
+
+<!-- Scripts -->
+<script src="/public/function/admin.js"></script>
+
+</html>

@@ -1,0 +1,3 @@
+﻿/* minimal docx-preview styles (tự tạo vì package không có css) */
+.docx-wrapper { background: #fff; }
+.docx { color: #111; font-family: Calibri, Arial, sans-serif; }

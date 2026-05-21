@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMS Dashboard (All_Lines)</title>
+  <link rel="stylesheet" href="/public/css/dashboard.css">
+  <script src="/public/lib/xlsx.full.min.js"></script>
+  <script src="/public/function/EMS-DASHBOARD.js" defer></script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">
+        <h1>EQUIPMENT DASHBOARD</h1>
+        <span class="badge">All Lines</span>
+      </div>
+
+    </div>
+    
+    <div class="legend" id="summaryChips"></div>
+
+    <div class="panel filters">
+      <div class="filter">
+        <div class="dropdown" id="lineDropdown">
+          <button class="dropdown-btn">Chọn Line</button>
+          <div class="dropdown-content" id="lineOptions"></div>
+        </div>
+      </div>
+
+      <div class="filter">
+        <div class="dropdown" id="statusDropdown">
+          <button class="dropdown-btn">Chọn Trạng thái</button>
+          <div class="dropdown-content" id="statusOptions">
+            <label><input type="checkbox" value="Còn lại"> Còn lại</label>
+            <label><input type="checkbox" value="Sắp tới hạn"> Sắp tới hạn</label>
+            <label><input type="checkbox" value="Đã quá hạn"> Đã quá hạn</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter">
+        <label>Ngày hiện tại</label>
+        <input id="todayInput" type="date" />
+      </div>
+      <div class="filter">
+        <button id="resetBtn" class="btn">Xóa lọc</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel chart-card">
+        <h3>Thiết bị theo Trạng thái</h3>
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="panel chart-card">
+        <h3>Số lượng thiết bị theo Line</h3>
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Dữ liệu chi tiết</h3>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr id="theadRow"></tr>
+          </thead>
+          <tbody id="tbodyRows"></tbody>
+        </table>
+      </div>
+      <div class="footer">
+        <div id="countInfo">—</div>
+        <div>Click vào biểu đồ để xem chi tiết tập con dữ liệu.</div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

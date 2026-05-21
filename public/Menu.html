@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Dashboard</title>
+  <link rel="icon" type="image/png" href="/public/icons/ems-logo.png">
+  <link rel="apple-touch-icon" href="/public/icons/ems-logo.png">
+  <link rel="stylesheet" href="/public/css/menu.css" />
+  <link rel="stylesheet" href="/public/HOME/home-dashboard.css" />
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/public/icons/ems-logo.png">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <button class="toggle-btn" id="toggleSidebar">☰</button>
+    <aside class="sidebar collapsed" id="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <span class="sidebar-title">Menu</span>
+        </div>
+
+        <!-- Avatar & User info -->
+        <div class="avatar-section" id="avatarSection">
+          <img src="/public/avatars/default.jpg" alt="Avatar" class="avatar" id="userAvatar" />
+          <div class="user-name" id="userName">Đang tải...</div>
+
+          <div class="avatar-actions">
+            <button type="button" class="notify-btn" id="taskNotifyBtn" title="Thông báo nhiệm vụ">
+              <span class="notify-bell">🔔</span>
+              <span class="notify-badge" id="taskNotifyBadge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <!-- Popup user -->
+          <div class="user-popup" id="userPopup">
+            <button id="infoBtn">🧑‍💼 Quản lý thông tin</button>
+            <button id="changePassBtn">🔑 Đổi mật khẩu</button>
+          </div>
+        </div>
+
+        <!-- Menu items -->
+        <ul class="menu-list" id="menuList">
+          <li class="menu-item active" data-screen="home">
+            <img src="/public/icons/home.png" alt="Home" class="menu-icon">
+            <span>Home</span>
+          </li>
+
+          <li class="menu-item" data-screen="handover">
+            <img src="/public/icons/handover.png" alt="Giao ca" class="menu-icon">
+            <span>Handover</span>
+          </li>
+
+          <li class="menu-item" data-screen="devices">
+            <img src="/public/icons/EMS.png" alt="EMS" class="menu-icon">
+            <span>EMS</span>
+          </li>
+
+          <li class="menu-item" data-screen="critical">
+            <img src="/public/icons/critical.png" alt="Critical Control" class="menu-icon">
+            <span>Critical Control</span>
+          </li>
+
+          <li class="menu-item" data-screen="plan" id="planMenuItem">
+            <img src="/public/icons/planning.png" alt="Plan" class="menu-icon">
+            <span>Plan</span>
+          </li>
+          <li class="menu-item" data-screen="admin" id="adminMenuItem" style="display:none">
+            <img src="/public/icons/weekly-dash.png" alt="Admin Tasks" class="menu-icon">
+            <span>Admin Tasks</span>
+          </li>
+
+          <li class="menu-item" data-screen="report" id="reportMenuItem" style="display:none">
+            <img src="/public/icons/dashboard.png" alt="Report" class="menu-icon">
+            <span>Report</span>
+          </li>
+
+
+        </ul>
+      </div>
+
+      <!-- Footer -->
+      <div class="sidebar-footer">
+        <button class="footer-btn logout" id="logoutBtn">
+          <img src="/public/icons/logout.png" alt="Logout" width="20" height="25">
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="home" class="screen active">
+        <div id="homeFrame">Đang tải trang chủ...</div>
+      </div>
+
+      <div id="handover" class="screen">
+        <div id="handoverFrame">Đang tải màn hình giao ca...</div>
+      </div>
+
+      <div id="devices" class="screen">
+        <div id="emsFrame">Đang tải nội dung EMS...</div>
+      </div>
+
+      <div id="critical" class="screen">
+        <div id="criticalFrame">Đang tải Critical Control...</div>
+      </div>
+
+      <div id="plan" class="screen">
+        <div id="planFrame">Đang tải Plan...</div>
+      </div>
+      <div id="admin" class="screen">
+        <div id="adminFrame">Đang tải Admin Tasks...</div>
+      </div>
+
+      <div id="report" class="screen">
+        <div id="reportFrame">Đang tải Report...</div>
+      </div>
+
+
+    </main>
+  </div>
+  <div class="task-notify-popup" id="taskNotifyPopup">
+    <div class="task-notify-header">
+      <div class="task-notify-header-main">
+        <div class="task-notify-eyebrow">Notification Center</div>
+        <div class="task-notify-title" id="taskNotifyTitle">Thông báo của bạn</div>
+        <div class="task-notify-sub" id="taskNotifySummary">Đang tải...</div>
+      </div>
+      <button type="button" class="task-notify-close" id="taskNotifyClose" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="task-notify-stats" id="taskNotifyStats">
+      <div class="task-notify-stat-card">
+        <div class="task-notify-stat-label">Đang mở</div>
+        <div class="task-notify-stat-value">0</div>
+      </div>
+      <div class="task-notify-stat-card">
+        <div class="task-notify-stat-label">Hoàn thành</div>
+        <div class="task-notify-stat-value">0</div>
+      </div>
+      <div class="task-notify-stat-card">
+        <div class="task-notify-stat-label">Đã hủy</div>
+        <div class="task-notify-stat-value">0</div>
+      </div>
+      <div class="task-notify-stat-card">
+        <div class="task-notify-stat-label">Thông báo ca</div>
+        <div class="task-notify-stat-value">0</div>
+      </div>
+      <div class="task-notify-stat-card">
+        <div class="task-notify-stat-label">Thông báo hệ thống</div>
+        <div class="task-notify-stat-value">0</div>
+      </div>
+    </div>
+    <div class="task-notify-section" id="taskNotifyEventSection">
+      <div class="task-notify-section-head">
+        <div>
+          <div class="task-notify-section-title" id="taskNotifyEventSectionTitle">Thông báo hệ thống</div>
+          <div class="task-notify-section-sub">RCFA, cải tiến và các cập nhật quan trọng khác</div>
+        </div>
+      </div>
+      <div class="task-notify-list" id="taskNotifyEventList">
+        <div class="task-notify-empty-card">Đang tải...</div>
+      </div>
+    </div>
+    <div class="task-notify-section" id="taskNotifyShiftSection" style="display:none;">
+      <div class="task-notify-section-head">
+        <div>
+          <div class="task-notify-section-title">Thông báo giờ làm</div>
+          <div class="task-notify-section-sub">Ca làm hôm nay và ca sắp tới của bạn</div>
+        </div>
+      </div>
+      <div class="task-notify-list" id="taskNotifyShiftList">
+        <div class="task-notify-empty-card">Đang tải...</div>
+      </div>
+    </div>
+
+    <div class="task-notify-section">
+      <div class="task-notify-section-head">
+        <div>
+          <div class="task-notify-section-title" id="taskNotifyTaskSectionTitle">Nhiệm vụ của bạn</div>
+          <div class="task-notify-section-sub">Chỉ hiển thị dữ liệu thuộc tài khoản đang đăng nhập</div>
+        </div>
+      </div>
+      <div class="task-notify-list" id="taskNotifyItemsList">
+        <div class="task-notify-empty-card">Đang tải...</div>
+      </div>
+    </div>
+  </div>
+  <script src="/public/lib/html5-qrcode.min.js"></script>
+  <script src="/public/function/menu.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker
+          .register("/sw.js")
+          .then(reg => {
+            console.log("✅ Service Worker registered:", reg.scope);
+          })
+          .catch(err => {
+            console.error("❌ Service Worker registration failed:", err);
+          });
+      });
+    }
+  </script>
+
+</body>
+
+</html>

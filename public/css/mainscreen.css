@@ -1,0 +1,597 @@
+/* ============================
+   📊 EMS MainScreen Table (Final Version)
+   - Viền từng ô
+   - Cuộn ngang + dọc
+   - Header sticky
+   - Resize cột
+============================ */
+
+.ems-table-container {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  /* 🔥 Cho phép cuộn cả 2 chiều */
+  overflow-x: auto;
+  overflow-y: auto;
+
+  max-height: 80vh;
+  width: 100%;
+}
+
+/* Giữ scrollbar ổn định */
+.ems-table-container {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Scrollbar style (WebKit) */
+.ems-table-container::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.ems-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+
+.ems-table-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==============================
+   ✅ TODO popup (per machine)
+   ============================== */
+#todoPopup {
+  z-index: 2000;
+}
+
+#todoPopup .popup-content.todo-popup {
+  width: min(1120px, calc(100vw - 32px));
+  max-width: min(1120px, calc(100vw - 32px));
+  max-height: 88vh;
+  overflow: hidden;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+
+#todoPopup .todo-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+#todoPopup .todo-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 6px 18px rgba(15,23,42,.06);
+  min-width: 0;
+}
+
+#todoPopup .todo-card-title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+#todoPopup .todo-chart-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 0;
+}
+
+#todoPopup .todo-kpis {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+#todoPopup .todo-kpi {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+}
+
+#todoPopup .todo-kpi b {
+  color: #0f172a;
+}
+
+#todoPopup .todo-card-table {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#todoPopup .todo-table-wrap {
+  max-height: calc(88vh - 250px);
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+#todoPopup .todo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#todoPopup .todo-table th,
+#todoPopup .todo-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid #eef2f7;
+  vertical-align: top;
+}
+
+#todoPopup .todo-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  z-index: 1;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+#todoPopup .todo-muted {
+  color: #64748b;
+  font-size: 12px;
+}
+
+#todoPopup .todo-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+#todoPopup .todo-pill.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+#todoPopup .todo-pill.pending {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+#todoPopup .todo-col-check {
+  width: 46px;
+}
+
+#todoPopup .todo-check {
+  width: 18px;
+  height: 18px;
+  accent-color: #0ea5e9;
+}
+
+#todoPopup .todo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+
+#todoPopup .todo-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  outline: none;
+}
+
+#todoPopup .todo-input:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14,165,233,.15);
+}
+
+#todoPopup .todo-file {
+  display: none;
+}
+
+#todoPopup .todo-hint {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  #todoPopup .popup-content.todo-popup {
+    width: calc(100vw - 16px);
+    max-width: none;
+    padding: 16px;
+  }
+
+  #todoPopup .todo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #todoPopup .todo-table {
+    min-width: 640px;
+  }
+}
+
+/* Nút Todo trên tile */
+.lm-tile .lm-btn-todo {
+  margin-top: 10px;
+}
+
+/* mini chart next to Todo button */
+.lm-tile .s {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.todo-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+}
+
+.todo-mini-svg {
+  width: 54px;
+  height: 54px;
+}
+
+.todo-mini-bg {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 6;
+}
+
+.todo-mini-fg {
+  fill: none;
+  stroke: #0ea5e9;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 24px 24px;
+}
+
+.todo-mini-txt {
+  font-size: 10px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+.ems-table-container::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+/* Bảng chính */
+#excelTable {
+  border-collapse: collapse;
+  width: max(100%, 1400px);
+  /* ⚡ đảm bảo đủ rộng để cuộn ngang */
+  table-layout: fixed;
+  font-size: 13px;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+/* Viền từng ô */
+#excelTable th,
+#excelTable td {
+  border: 1px solid #94a3b8;
+  padding: 6px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: #ffffff;
+}
+
+/* Header */
+#excelTable thead th {
+  position: sticky;
+  top: 0;
+  background-color: #2563eb;
+  color: white;
+  font-weight: 700;
+  text-align: left;
+  z-index: 5;
+  user-select: none;
+}
+
+/* Hover hàng */
+#excelTable tbody tr:hover td {
+  background: #f1f5f9;
+}
+
+/* Zebra row */
+#excelTable tbody tr:nth-child(even) td {
+  background: #fafbff;
+}
+
+/* ========= Resize cột ========= */
+th.resizable {
+  position: relative;
+}
+
+th.resizable .resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  /* vùng bắt chuột rộng hơn */
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  background: transparent;
+}
+
+th.resizable .resizer:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Khi đang resize */
+body.resizing {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* ============================
+   🎛️ Filter Bar Layout Fix
+============================ */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  /* Cho phép xuống hàng khi thiếu chỗ */
+}
+
+/* Label */
+.filter-bar label {
+  font-weight: 600;
+  color: #334155;
+  font-size: 14px;
+}
+
+/* Select box */
+.filter-bar select {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-size: 13px;
+  padding: 6px 8px;
+  height: 34px;
+  width: 120px;
+  transition: all 0.2s ease;
+}
+
+.filter-bar select:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+/* Nút xóa bộ lọc */
+#clearFilters {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  height: 34px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  /* ⚙️ Thêm các dòng fix này: */
+  display: inline-flex;
+  /* giữ cùng hàng với select */
+  align-items: center;
+  /* căn giữa chữ theo chiều cao */
+  justify-content: center;
+  width: auto;
+  /* không chiếm toàn bộ chiều ngang */
+}
+
+#clearFilters:hover {
+  background: #1d4ed8;
+}
+
+/* ============================
+   🪟 Popup Chi Tiết Thiết Bị
+============================ */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.popup-content {
+  background: #ffffff;
+  border-radius: 12px;
+  width: min(1500px, calc(100vw - 32px));
+  max-height: 790px;
+  overflow-y: auto;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  padding: 20px 28px;
+  animation: fadeIn 0.3s ease;
+  box-sizing: border-box;
+}
+
+/* ⚡ Fix popup QR bị tràn trên điện thoại */
+#qrPopup .popup-content {
+  height: auto !important;
+  max-height: 85vh !important;
+  /* không vượt quá chiều cao màn hình */
+  overflow-y: auto !important;
+  padding-bottom: 20px;
+}
+
+/* Giới hạn vùng camera cho mobile */
+#qrReader {
+  width: 100% !important;
+  max-width: 300px;
+  margin: auto;
+}
+
+.popup-close {
+  float: right;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #475569;
+}
+
+.popup-close:hover {
+  color: #dc2626;
+}
+
+.popup-section {
+  margin-top: 15px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+.popup-section h4 {
+  margin-bottom: 6px;
+  color: #1e3a8a;
+}
+
+.popup-section table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.popup-section td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.popup-section td:first-child {
+  font-weight: 600;
+  width: 45%;
+  color: #334155;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================
+   📷 Floating QR Button
+============================ */
+.fab {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 998;
+  transition: all 0.3s ease;
+}
+
+.fab:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
+}
+
+/* ============================
+   📱 Responsive Styles
+============================ */
+@media (max-width: 768px) {
+  #excelTable {
+    border-collapse: collapse;
+    width: max(100%, 1400px);
+    /* ⚡ đảm bảo đủ rộng để cuộn ngang */
+    table-layout: fixed;
+    font-size: 11px;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+}
+
+/* ✅ Todo delete button */
+.todo-col-del {
+  width: 70px;
+  text-align: center;
+}
+
+.todo-del {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.todo-del:hover {
+  background: #f9fafb;
+}
+
+.lm-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lm-icon-btn img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+.lm-icon-btn.lm-btn-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quản lý nhân viên</title>
+  <link rel="icon" type="image/png" href="/public/icons/ems-logo.png">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #fff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: rgba(0, 0, 0, .10);
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(246, 247, 251, .9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    .title {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .title h1 {
+      font-size: 18px;
+      margin: 0
+    }
+
+    .title .sub {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent
+    }
+
+    .btn:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 18px auto;
+      padding: 0 18px 30px;
+      margin: 18px auto;
+      padding: 0 18px 30px;
+      gap: 16px
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .06)
+    }
+
+    .card-h {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .card-h h2 {
+      font-size: 14px;
+      margin: 0
+    }
+
+    .card-b {
+      padding: 14px
+    }
+
+    /* ✅ Làm khung "Thêm nhân viên" rộng hơn */
+    aside.card {
+      min-width: 520px
+    }
+
+    @media (max-width: 980px) {
+      aside.card {
+        min-width: unset
+      }
+    }
+
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      outline: none;
+      font-size: 14px
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(37, 99, 235, .45);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px
+    }
+
+    @media (max-width: 640px) {
+
+      .grid,
+      .grid3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin: 0 0 6px
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line)
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 860px;
+      background: #fff
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #fbfbfd;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px
+    }
+
+    tbody td {
+      border-top: 1px solid var(--line);
+      padding: 10px;
+      vertical-align: top;
+      font-size: 13px
+    }
+
+    tbody tr:hover {
+      background: #fafafa
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #fff
+    }
+
+    .pill.admin {
+      border-color: rgba(37, 99, 235, .35);
+      color: var(--primary)
+    }
+
+    .pill.supervisor {
+      border-color: rgba(22, 163, 74, .35);
+      color: var(--ok)
+    }
+
+    .pill.employee {
+      border-color: rgba(107, 114, 128, .35);
+      color: var(--muted)
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #eee;
+      cursor: zoom-in;
+    }
+
+    td.avatar-cell {
+      width: 78px;
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35
+    }
+
+    .err {
+      color: var(--danger);
+      font-weight: 700
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 700
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .toolbar .spacer {
+      flex: 1
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+    }
+
+    /* ===== Data Browser (Tree UI) ===== */
+    .data-wrap {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 12px
+    }
+
+    @media (max-width:980px) {
+      .data-wrap {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .data-tree {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 560px;
+      overflow: auto;
+      background: #fff;
+    }
+
+    .data-tree .tree-head {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      padding: 8px 6px;
+      margin: -10px -10px 8px;
+      background: linear-gradient(#fff, #fff);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tree-count {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .tree-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-item:hover {
+      background: #f5f6f8
+    }
+
+    .tree-item.active {
+      background: #eef2ff;
+      border: 1px solid #d7ddff
+    }
+
+    .tree-indent {
+      width: 0;
+      flex: 0 0 auto
+    }
+
+    .tree-caret {
+      width: 18px;
+      text-align: center;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .tree-ico {
+      width: 18px;
+      text-align: center
+    }
+
+    .tree-name {
+      min-width: 0;
+      flex: 1;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-meta {
+      font-size: 12px;
+      color: var(--muted);
+      flex: 0 0 auto
+    }
+
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .preview-title {
+      font-weight: 800
+    }
+
+    .preview-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .code {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .table-mini {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    .table-mini th,
+    .table-mini td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      font-size: 12px;
+      vertical-align: top
+    }
+
+    .table-mini th {
+      background: #fafafa
+    }
+
+    /* ===== Employee Modal ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(860px, 96vw);
+      max-height: 92vh;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+    }
+
+    .modal .card-h {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, .95);
+      backdrop-filter: blur(10px);
+      z-index: 2;
+    }
+
+    .modal .card-b {
+      padding: 14px;
+    }
+
+    .modal-close {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="topbar">
+      <div class="title">
+        <img src="/public/icons/ems-logo.png" alt="EMS" width="34" height="34"
+          style="border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff" />
+        <div>
+          <h1>Quản lý nhân viên</h1>
+          <div class="sub">Nguồn dữ liệu: <span class="mono">data/users.xlsx</span> • Đồng bộ: <span
+              class="mono">data/EMS_DATA.xlsx</span> (sheet <b>BẢNG ĐIỂM</b>)</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="backBtn">⬅ Về Menu</button>
+        <button class="btn primary" id="reloadBtn">↻ Tải lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-h">
+        <h2>Danh sách nhân viên</h2>
+        <div class="toolbar">
+          <input id="q" placeholder="Tìm theo ID / Tên / Email / Role..." style="min-width:260px" />
+          <div class="spacer"></div>
+          <button class="btn primary" id="addBtn">+ Thêm nhân viên</button>
+        </div>
+      </div>
+      <div class="card-b">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ảnh</th>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Họ tên</th>
+                <th>Role</th>
+                <th>Lines</th>
+                <th>Email</th>
+                <th style="width:180px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr>
+                <td colspan="8" class="muted">Đang tải...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hint" id="status"></div>
+      </div>
+    </section>
+    <!-- ✅ Data Browser (/data) -->
+    <section class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0">Dữ liệu hệ thống (/data)</h2>
+          <div class="sub">Tự động quét file/folder trong <span class="mono">/data</span>. Click để xem hoặc tải về.
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input id="dataQ" placeholder="Lọc theo tên file/folder..." style="min-width:260px" />
+          <button class="btn" id="dataReloadBtn">↻ Quét lại</button>
+        </div>
+      </div>
+
+      <div class="data-wrap" style="margin-top:10px">
+        <!-- tree -->
+        <div>
+          <div class="data-tree" id="dataTree"></div>
+          <div class="hint" style="margin-top:8px">Chỉ admin mới truy cập được qua API.</div>
+        </div>
+
+        <!-- preview -->
+        <div class="preview-box">
+          <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <div id="pvTitle" style="font-weight:700">Chọn 1 file để xem</div>
+              <div class="hint" id="pvMeta"></div>
+            </div>
+            <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="pvSheet" style="display:none;min-width:220px"></select>
+              <button class="btn primary" id="pvSave" type="button" style="display:none">Lưu Excel</button>
+              <a class="btn" id="pvDownload" href="#" style="display:none" download>Tải file</a>
+            </div>
+          </div>
+
+          <div id="pvBody" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+  <!-- ✅ Employee Modal -->
+  <div class="modal-backdrop" id="empModal">
+    <div class="modal">
+      <div class="card-h">
+        <h2 id="formTitle">Thêm nhân viên</h2>
+        <div class="row">
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+          <button class="modal-close" id="closeModalBtn" type="button">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="card-b">
+        <form id="form">
+          <div class="grid">
+            <div>
+              <label>ID (bắt buộc)</label>
+              <input id="id" class="mono" placeholder="201234" required />
+            </div>
+            <div>
+              <label>Username</label>
+              <input id="username" class="mono" placeholder="201234" />
+            </div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <label>Password</label>
+              <input id="password" class="mono" placeholder="1" />
+            </div>
+            <div>
+              <label>Role</label>
+              <select id="role">
+                <option value="employee">employee</option>
+                <option value="supervisor">supervisor</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>Họ và tên</label>
+            <input id="fullName" placeholder="Nguyễn Văn A" />
+          </div>
+
+          <div class="grid">
+            <div>
+              <label>Lines (vd: 15,16,25)</label>
+              <input id="lines" class="mono" placeholder="15,16" />
+            </div>
+            <div>
+              <label>Email</label>
+              <input id="email" placeholder="name@company.com" />
+            </div>
+          </div>
+
+          <div>
+            <label>Ảnh nhân viên (upload)</label>
+            <input id="image" type="file" accept="image/*" />
+            <div class="hint">Nếu upload ảnh, hệ thống sẽ lưu vào <span class="mono">/public/avatars</span> và tự cập
+              nhật cột <b>Personal Image</b>.</div>
+          </div>
+
+          <div class="actions" style="margin-top:12px">
+            <button class="btn danger" id="deleteBtn" type="button" style="display:none">Xoá</button>
+            <button class="btn primary" id="saveBtn" type="submit">Lưu</button>
+          </div>
+
+          <div class="hint" id="formMsg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      list: [],
+      selectedId: '',
+    };
+
+    function rolePill(role) {
+      const r = String(role || '').toLowerCase();
+      const cls = r === 'admin' ? 'admin' : r === 'supervisor' ? 'supervisor' : 'employee';
+      return `<span class="pill ${cls}">${r || ''}</span>`;
+    }
+
+    function normalizePath(p) {
+      if (!p) return '';
+      let s = String(p).replace(/\\/g, '/');
+      if (!s.startsWith('/')) s = '/' + s;
+      return s;
+    }
+
+    function render() {
+      const q = String($('q').value || '').trim().toLowerCase();
+      const rows = state.list.filter(r => {
+        if (!q) return true;
+        const blob = [r.id, r.username, r.fullName, r.role, r.lines, r.email, r['Personal Image']].join(' ').toLowerCase();
+        return blob.includes(q);
+      });
+
+      const tb = $('tbody');
+      if (rows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="8" class="muted">Không có dữ liệu</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map(r => {
+        const img = normalizePath(r['Personal Image']) || '/public/avatars/default.jpg';
+        return `
+        <tr>
+          <td class="avatar-cell">
+  <img class="avatar" src="${img}?v=${Date.now()}" 
+       onerror="this.src='/public/avatars/default.jpg'"
+       onclick="previewAvatar('${img.replace(/'/g, "\\'")}')"/>
+</td>
+          <td class="mono">${r.id ?? ''}</td>
+          <td class="mono">${r.username ?? ''}</td>
+          <td>${r.fullName ?? ''}</td>
+          <td>${rolePill(r.role)}</td>
+          <td class="mono">${r.lines ?? ''}</td>
+          <td>${r.email ?? ''}</td>
+          <td>
+            <button class="btn" onclick="selectRow('${String(r.id).replace(/'/g, "\\'")}')">Sửa</button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    async function api(url, opt) {
+      const res = await fetch(url, { credentials: 'include', ...opt });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.error || data?.message || ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function load() {
+      $('status').textContent = 'Đang tải...';
+      try {
+        const data = await api('/api/admin/employees');
+        state.list = Array.isArray(data.employees) ? data.employees : [];
+        $('status').innerHTML = `<span class="ok">OK</span> • ${state.list.length} nhân viên`;
+        render();
+      } catch (e) {
+        $('status').innerHTML = `<span class="err">Lỗi</span>: ${e.message}`;
+        $('tbody').innerHTML = `<tr><td colspan="9" class="err">${e.message}</td></tr>`;
+      }
+    }
+
+    function resetForm() {
+      state.selectedId = '';
+      $('formTitle').textContent = 'Thêm nhân viên';
+      $('deleteBtn').style.display = 'none';
+      $('saveBtn').textContent = 'Lưu';
+      $('formMsg').textContent = '';
+
+      $('id').disabled = false;
+      $('id').value = '';
+      $('username').value = '';
+      $('password').value = '';
+      $('role').value = 'employee';
+      $('fullName').value = '';
+      $('lines').value = '';
+      $('email').value = '';
+      $('image').value = '';
+    }
+
+    function openEmpModal() {
+      $("empModal").classList.add("show");
+    }
+    function closeEmpModal() {
+      $("empModal").classList.remove("show");
+    }
+
+    window.selectRow = function (id) {
+      const r = state.list.find(x => String(x.id) === String(id));
+      if (!r) return;
+      state.selectedId = String(r.id);
+      $('formTitle').textContent = 'Cập nhật nhân viên';
+      $('deleteBtn').style.display = '';
+      $('saveBtn').textContent = 'Cập nhật';
+      $('formMsg').textContent = '';
+
+      $('id').value = r.id ?? '';
+      $('id').disabled = true;
+      $('username').value = r.username ?? '';
+      $('password').value = r.password ?? '';
+      $('role').value = (r.role ?? 'employee');
+      $('fullName').value = r.fullName ?? '';
+      $('lines').value = r.lines ?? '';
+      $('email').value = r.email ?? '';
+      $('image').value = '';
+      openEmpModal();
+    }
+
+    $('q').addEventListener('input', render);
+    $('reloadBtn').addEventListener('click', load);
+    $('resetBtn').addEventListener('click', resetForm);
+    $('backBtn').addEventListener('click', () => location.href = '/menu');
+    $("addBtn").addEventListener("click", () => {
+      resetForm();       // mở modal ở chế độ tạo mới
+      openEmpModal();
+    });
+    $("closeModalBtn").addEventListener("click", closeEmpModal);
+
+    // click vào backdrop để đóng (nhưng click trong hộp modal thì không đóng)
+    $("empModal").addEventListener("click", (e) => {
+      if (e.target === $("empModal")) closeEmpModal();
+    });
+
+    // ESC để đóng
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeEmpModal();
+    });
+    $('deleteBtn').addEventListener('click', async () => {
+      const id = state.selectedId;
+      if (!id) return;
+      if (!confirm('Xoá nhân viên ID ' + id + '?')) return;
+      $('formMsg').textContent = 'Đang xoá...';
+      try {
+        await api('/api/admin/employees/' + encodeURIComponent(id), { method: 'DELETE' });
+        $('formMsg').innerHTML = `<span class="ok">Đã xoá</span> • Đồng bộ BẢNG ĐIỂM OK`;
+        resetForm();
+        await load();
+        closeEmpModal();
+      } catch (e) {
+        $('formMsg').innerHTML = `<span class="err">Lỗi</span>: ${e.message}`;
+      }
+    });
+
+    $('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+
+      const id = String($('id').value || '').trim();
+      if (!id) { $('formMsg').innerHTML = `<span class="err">Thiếu ID</span>`; return; }
+
+      const fd = new FormData();
+      fd.append('id', id);
+      fd.append('username', $('username').value || id);
+      if ($('password').value !== '') fd.append('password', $('password').value);
+      fd.append('role', $('role').value);
+      fd.append('fullName', $('fullName').value);
+      fd.append('lines', $('lines').value);
+      fd.append('email', $('email').value);
+
+      const file = $('image').files && $('image').files[0];
+      if (file) fd.append('image', file);
+
+      const isUpdate = !!state.selectedId;
+      $('formMsg').textContent = isUpdate ? 'Đang cập nhật...' : 'Đang tạo...';
+
+      try {
+        const url = isUpdate ? ('/api/admin/employees/' + encodeURIComponent(id)) : '/api/admin/employees';
+        const method = isUpdate ? 'PUT' : 'POST';
+        const data = await api(url, { method, body: fd });
+        $('formMsg').innerHTML = `<span class="ok">OK</span> • Đã ${isUpdate ? 'cập nhật' : 'tạo'} • Đồng bộ BẢNG ĐIỂM OK`;
+        resetForm();
+        await load();
+        closeEmpModal();
+
+        // auto select updated row
+        if (data?.employee?.id) window.selectRow(data.employee.id);
+
+      } catch (e) {
+        $('formMsg').innerHTML = `<span class="err">Lỗi</span>: ${e.message}`;
+      }
+    });
+
+    load();
+    // ===== Data Browser state =====
+    const dataState = {
+      items: [],
+      activePath: "",
+      expanded: new Set([""]), // root expanded
+      previewType: "",
+      previewSheet: "",
+      previewDirty: false,
+    };
+
+    function fmtBytes(n) {
+      n = Number(n || 0);
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
+      return (n / 1024 / 1024 / 1024).toFixed(1) + " GB";
+    }
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+    function escapeHtmlAttr(s) { return escapeHtml(s).replaceAll("\n", " "); }
+
+function setPreviewDirty(v) {
+  dataState.previewDirty = !!v;
+  const btn = $("pvSave");
+  if (!btn) return;
+  btn.disabled = !v;
+  btn.textContent = v ? "Lưu Excel *" : "Lưu Excel";
+}
+
+function collectPreviewAoa() {
+  const table = $("pvBody").querySelector("table.table-mini[data-editable='xlsx']");
+  if (!table) return [];
+  return Array.from(table.querySelectorAll("tr")).map(tr =>
+    Array.from(tr.children).map(td => String(td.textContent || ""))
+  );
+}
+
+async function savePreviewXlsx() {
+  if (dataState.previewType !== "xlsx") return;
+
+  const aoa = collectPreviewAoa();
+  if (!aoa.length) return;
+
+  const btn = $("pvSave");
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Đang lưu...";
+
+  try {
+    await api("/api/admin/data/file", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "save-xlsx-preview",
+        path: dataState.activePath,
+        sheet: dataState.previewSheet || $("pvSheet").value,
+        aoa,
+      }),
+    });
+
+    setPreviewDirty(false);
+    $("pvMeta").textContent = `xlsx • sheet ${dataState.previewSheet} • đã lưu`;
+    await openPreviewFile(dataState.activePath);
+  } catch (e) {
+    alert("Lưu Excel thất bại: " + e.message);
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+
+    async function loadDataTree() {
+      const data = await api("/api/admin/data/tree");   // ✅ dùng hàm api() của bạn
+      dataState.items = Array.isArray(data.items) ? data.items : [];
+      renderDataTree();
+    }
+
+    function buildTree(items) {
+      // items: [{type:'dir'|'file', path:'a/b/c', size, mtimeMs}]
+      const root = { name: "", path: "", type: "dir", children: new Map(), item: null };
+
+      for (const it of items) {
+        const parts = String(it.path || "").split("/").filter(Boolean);
+        let cur = root;
+        let acc = "";
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          acc = acc ? (acc + "/" + p) : p;
+
+          if (!cur.children.has(p)) {
+            cur.children.set(p, { name: p, path: acc, type: "dir", children: new Map(), item: null });
+          }
+          cur = cur.children.get(p);
+
+          // node final represents this path
+          if (i === parts.length - 1) {
+            cur.type = it.type;
+            cur.item = it;
+          }
+        }
+      }
+      return root;
+    }
+
+    function sortChildren(node) {
+      const arr = Array.from(node.children.values());
+      arr.sort((a, b) => {
+        if (a.type === "dir" && b.type !== "dir") return -1;
+        if (a.type !== "dir" && b.type === "dir") return 1;
+        return a.name.localeCompare(b.name, "vi");
+      });
+      return arr;
+    }
+
+    function renderDataTree() {
+      const treeEl = $("dataTree");
+      const q = String($("dataQ").value || "").trim().toLowerCase();
+
+      const root = buildTree(dataState.items);
+
+      // Nếu có search: tự expand các folder cha của item match
+      if (q) {
+        const needExpand = new Set([""]);
+        for (const it of dataState.items) {
+          const p = String(it.path || "").toLowerCase();
+          if (p.includes(q)) {
+            const parts = String(it.path || "").split("/").filter(Boolean);
+            let acc = "";
+            for (let i = 0; i < parts.length - 1; i++) {
+              acc = acc ? (acc + "/" + parts[i]) : parts[i];
+              needExpand.add(acc);
+            }
+          }
+        }
+        dataState.expanded = needExpand;
+      }
+
+      const rows = [];
+      function walk(node, depth) {
+        const children = sortChildren(node);
+
+        for (const ch of children) {
+          // filter by search: show dirs if any descendant matches
+          if (q) {
+            const pathLower = ch.path.toLowerCase();
+            if (!pathLower.includes(q)) {
+              // check descendant match
+              let hasDesc = false;
+              const stack = [ch];
+              while (stack.length) {
+                const n = stack.pop();
+                for (const cc of n.children.values()) {
+                  if (cc.path.toLowerCase().includes(q)) { hasDesc = true; break; }
+                  stack.push(cc);
+                }
+                if (hasDesc) break;
+              }
+              if (!hasDesc) continue;
+            }
+          }
+
+          const isDir = ch.type === "dir";
+          const isExpanded = dataState.expanded.has(ch.path);
+          const caret = isDir ? (isExpanded ? "▾" : "▸") : "";
+          const ico = isDir ? "📁" : "📄";
+          const meta = (!isDir && ch.item) ? fmtBytes(ch.item.size) : "";
+
+          const active = (ch.path === dataState.activePath) ? "active" : "";
+
+          rows.push(`
+        <div class="tree-item ${active}" data-path="${escapeHtmlAttr(ch.path)}" data-type="${ch.type}" data-depth="${depth}">
+          <div class="tree-indent" style="width:${depth * 14}px"></div>
+          <div class="tree-caret">${caret}</div>
+          <div class="tree-ico">${ico}</div>
+          <div class="tree-name" title="${escapeHtmlAttr(ch.path)}">${escapeHtml(ch.name)}</div>
+          <div class="tree-meta">${escapeHtml(meta)}</div>
+        </div>
+      `);
+
+          if (isDir && isExpanded) {
+            walk(ch, depth + 1);
+          }
+        }
+      }
+      walk(root, 0);
+      // header nhỏ + list
+      const fileCount = dataState.items.filter(x => x.type === "file").length;
+      const dirCount = dataState.items.filter(x => x.type === "dir").length;
+
+      treeEl.innerHTML = `
+    <div class="tree-head">
+      <div class="tree-count">${dirCount} folder • ${fileCount} file</div>
+    </div>
+    <div class="tree-list">${rows.join("") || `<div class="hint">Không có dữ liệu</div>`}</div>
+  `;
+
+      // bind click
+      treeEl.querySelectorAll(".tree-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const type = el.getAttribute("data-type");
+          const p = el.getAttribute("data-path");
+
+          dataState.activePath = p;
+
+          if (type === "dir") {
+            // toggle expand/collapse
+            if (dataState.expanded.has(p)) dataState.expanded.delete(p);
+            else dataState.expanded.add(p);
+            renderDataTree();
+            setPreviewFolder(p);
+          } else {
+            renderDataTree();
+            openPreviewFile(p);
+          }
+        });
+      });
+    }
+    function setPreviewFolder(relPath) {
+  $("pvTitle").textContent = relPath;
+  $("pvMeta").textContent = "folder";
+  $("pvDownload").style.display = "none";
+  $("pvSheet").style.display = "none";
+  $("pvSave").style.display = "none";
+  dataState.previewType = "";
+  dataState.previewSheet = "";
+  setPreviewDirty(false);
+  $("pvBody").innerHTML = `<div class="hint">Đây là folder. Hãy chọn 1 file để preview.</div>`;
+}
+
+    async function openPreviewFile(relPath) {
+      dataState.activePath = relPath;
+      renderDataTree();
+
+      $("pvTitle").textContent = relPath;
+      $("pvMeta").textContent = "loading...";
+      $("pvBody").innerHTML = `<div class="hint">Đang tải preview...</div>`;
+
+      const pvDownload = $("pvDownload");
+      pvDownload.href = `/api/admin/data/file?action=download&path=${encodeURIComponent(relPath)}`;
+      pvDownload.style.display = "inline-flex";
+
+      const pvSheet = $("pvSheet");
+pvSheet.style.display = "none";
+pvSheet.innerHTML = "";
+
+const pvSave = $("pvSave");
+pvSave.style.display = "none";
+dataState.previewType = "";
+dataState.previewSheet = "";
+setPreviewDirty(false);
+
+      const data = await api(`/api/admin/data/file?action=preview&path=${encodeURIComponent(relPath)}`);
+
+      if (data.type === "text") {
+        $("pvMeta").textContent = data.ext || "text";
+        $("pvBody").innerHTML = `<div class="code">${escapeHtml(data.text || "")}</div>`;
+        return;
+      }
+
+      if (data.type === "image") {
+        $("pvMeta").textContent = "image";
+        $("pvBody").innerHTML = `<img src="${data.url}" style="max-width:100%;border-radius:10px;border:1px solid var(--line)"/>`;
+        return;
+      }
+
+      if (data.type === "pdf") {
+        $("pvMeta").textContent = "pdf";
+        $("pvBody").innerHTML = `<iframe src="${data.url}" style="width:100%;height:520px;border:0"></iframe>`;
+        return;
+      }
+
+      if (data.type === "xlsx") {
+        $("pvMeta").textContent = `xlsx • ${(data.sheets || []).length} sheet`;
+
+        const sheets = Array.isArray(data.sheets) ? data.sheets : [];
+        if (sheets.length) {
+          pvSheet.style.display = "inline-block";
+          pvSheet.innerHTML = sheets.map(s =>
+            `<option value="${escapeHtmlAttr(s)}" ${s === data.sheet ? "selected" : ""}>${escapeHtml(s)}</option>`
+          ).join("");
+
+          pvSheet.onchange = async () => {
+            const sh = pvSheet.value;
+            const d2 = await api(`/api/admin/data/file?action=preview&path=${encodeURIComponent(relPath)}&sheet=${encodeURIComponent(sh)}`);
+            renderXlsxPreview(d2);
+          };
+        }
+
+        renderXlsxPreview(data);
+        return;
+      }
+
+      if (data.type === "binary") {
+        $("pvMeta").textContent = `binary • ${fmtBytes(data.size)}`;
+        $("pvBody").innerHTML = `<div class="hint">File này không hỗ trợ preview. Bạn có thể tải về.</div>`;
+        return;
+      }
+
+      $("pvMeta").textContent = "unknown";
+      $("pvBody").innerHTML = `<div class="hint">Không đọc được preview.</div>`;
+    }
+
+    function renderXlsxPreview(data) {
+  const rows = Array.isArray(data.rows) ? data.rows : [];
+  const header = Array.isArray(data.header) ? data.header : (rows[0] ? Object.keys(rows[0]) : []);
+
+  dataState.previewType = "xlsx";
+  dataState.previewSheet = data.sheet || "";
+
+  if (!rows.length && !header.length) {
+    $("pvSave").style.display = "none";
+    $("pvBody").innerHTML = `<div class="hint">Sheet rỗng hoặc không có dữ liệu preview.</div>`;
+    return;
+  }
+
+  const matrix = [header, ...rows.map(r => header.map(h => r[h] ?? ""))];
+
+  const html = matrix.map((row, rIdx) => `
+    <tr>${row.map((cell, cIdx) => {
+      const tag = rIdx === 0 ? "th" : "td";
+      const editable = rIdx === 0 ? "" : ` contenteditable="true" data-r="${rIdx}" data-c="${cIdx}"`;
+      return `<${tag}${editable}>${escapeHtml(cell)}</${tag}>`;
+    }).join("")}</tr>
+  `).join("");
+
+  $("pvBody").innerHTML = `
+    <div class="hint" style="margin-bottom:8px">
+      Có thể sửa trực tiếp các ô đang hiển thị rồi bấm <b>Lưu Excel</b>.
+    </div>
+    <div style="overflow:auto;max-height:520px">
+      <table class="table-mini" data-editable="xlsx">${html}</table>
+    </div>
+  `;
+
+  $("pvSave").style.display = "inline-flex";
+  setPreviewDirty(false);
+
+  $("pvBody").querySelectorAll("td[contenteditable='true']").forEach(td => {
+    td.addEventListener("input", () => setPreviewDirty(true));
+    td.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text");
+      document.execCommand("insertText", false, text);
+      setPreviewDirty(true);
+    });
+  });
+}
+
+    // ===== wiring =====
+    document.addEventListener("DOMContentLoaded", () => {
+      const reloadBtn = $("dataReloadBtn");
+      if (reloadBtn) reloadBtn.addEventListener("click", loadDataTree);
+
+      const q = $("dataQ");
+      if (q) q.addEventListener("input", renderDataTree);
+
+      const saveBtn = $("pvSave");
+if (saveBtn) saveBtn.addEventListener("click", savePreviewXlsx);
+
+      // auto load tree
+      loadDataTree().catch(() => { });
+    });
+    window.previewAvatar = function (src) {
+      const url = src || '/public/avatars/default.jpg';
+      const box = document.createElement('div');
+      box.style.cssText = `
+    position:fixed; inset:0; background:rgba(15,23,42,.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:2000; padding:18px;
+  `;
+      box.innerHTML = `
+    <div style="background:#fff;border-radius:16px;max-width:min(720px,96vw);max-height:92vh;overflow:auto;padding:12px;border:1px solid rgba(0,0,0,.12)">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button style="border:1px solid rgba(0,0,0,.12);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700">✕ Đóng</button>
+      </div>
+      <img src="${url}" style="max-width:100%;height:auto;border-radius:12px;border:1px solid rgba(0,0,0,.10)"/>
+    </div>
+  `;
+      box.querySelector('button').onclick = () => box.remove();
+      box.onclick = (e) => { if (e.target === box) box.remove(); };
+      document.body.appendChild(box);
+    };
+  </script>
+</body>
+
+</html>

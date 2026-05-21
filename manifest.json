@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "EMS - Employee Management System",
+  "short_name": "EMS",
+  "description": "EMS Web App for employee shift management and notifications",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+
+  "icons": [
+    {
+      "src": "/public/icons/ems-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/public/icons/ems-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/public/icons/ems-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+
+  "prefer_related_applications": false,
+
+  "permissions": [
+    "notifications",
+    "push"
+  ],
+
+  "gcm_sender_id": "482941778795"
+}

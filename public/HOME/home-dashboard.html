@@ -1,0 +1,187 @@
+<div class="home-wrap" id="homeDashboardRoot">
+  <section class="home-hero">
+    <div>
+      <div class="home-eyebrow">EMS Control Center</div>
+      <h1>Trang chủ hệ thống</h1>
+      <p>Tổng hợp nhanh tình trạng giao ca, EMS, Critical Control, Plan, Report và RCFA theo quyền của tài khoản đang
+        đăng nhập.</p>
+    </div>
+
+    <div class="home-hero-actions">
+      <div class="home-time" id="homeLastUpdated">Đang tải...</div>
+      <button class="home-btn" id="homeRefreshBtn" type="button">↻ Tải lại</button>
+    </div>
+  </section>
+
+  <section class="home-kpi-grid" id="homeKpiGrid">
+    <div class="home-skeleton">Đang tải dashboard...</div>
+  </section>
+
+  <section class="home-grid">
+    <article class="home-card home-card-wide">
+      <div class="home-card-head">
+        <div>
+          <h3>Nhiệm vụ giao ca</h3>
+          <p>Pending / Done / Cancel từ Notification Center</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="handover" title="Mở màn hình giao ca">➜</button>
+      </div>
+      <div class="home-chart-wrap home-chart-sm"><canvas id="homeTaskChart"></canvas></div>
+      <div class="home-card-foot" id="homeTaskFoot">—</div>
+    </article>
+
+    <article class="home-card home-card-wide">
+      <div class="home-card-head">
+        <div>
+          <h3>EMS TODO / Checklist</h3>
+          <p>Tổng hợp công việc theo line/máy trong EMS</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="devices:main" title="Mở EMS">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homeEmsChart"></canvas></div>
+      <div class="home-card-foot" id="homeEmsFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Critical Control</h3>
+          <p>Quá hạn / sắp tới hạn / OK</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="critical" title="Mở Critical Control">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homeCriticalChart"></canvas></div>
+      <div class="home-card-foot" id="homeCriticalFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Plan</h3>
+          <p>Tiến độ target ngày trong năm hiện tại</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="plan:charts" title="Mở Plan dashboard">➜</button>
+      </div>
+      <div class="home-chart-wrap home-chart-sm"><canvas id="homePlanChart"></canvas></div>
+      <div class="home-card-foot" id="homePlanFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>LE / EPL hôm nay</h3>
+          <p>Dữ liệu từ màn hình Report</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="report:day" title="Mở Report ngày">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homeReportChart"></canvas></div>
+      <div class="home-card-foot" id="homeReportFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>RCFA 30 ngày</h3>
+          <p>Trạng thái RCFA trong khoảng gần nhất</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="report:day" title="Mở RCFA Report">➜</button>
+      </div>
+      <div class="home-chart-wrap home-chart-sm"><canvas id="homeRcfaChart"></canvas></div>
+      <div class="home-card-foot" id="homeRcfaFoot">—</div>
+    </article>
+
+    <article class="home-card home-card-wide">
+      <div class="home-card-head">
+        <div>
+          <h3>Morning Report 7 ngày</h3>
+          <p>Phân theo loại kế hoạch / loại công việc</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="report:week" title="Mở Morning Report">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homeFollowChart"></canvas></div>
+      <div class="home-card-foot" id="homeFollowFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Đề xuất cải tiến</h3>
+          <p>Pending / Confirmed / Approved / Rejected</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="handover:improve" title="Mở đề xuất cải tiến">➜</button>
+      </div>
+      <div class="home-chart-wrap home-chart-sm"><canvas id="homeImproveChart"></canvas></div>
+      <div class="home-card-foot" id="homeImproveFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Báo cáo sau bảo dưỡng</h3>
+          <p>PM Report theo line và ngày làm</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="handover:pmreport"
+          title="Mở báo cáo sau bảo dưỡng">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homePmChart"></canvas></div>
+      <div class="home-card-foot" id="homePmFoot">—</div>
+    </article>
+
+    <article class="home-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Ca làm việc tuần</h3>
+          <p>Số ca theo loại ca trong tuần hiện tại</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="handover:schedule" title="Mở lịch làm việc">➜</button>
+      </div>
+      <div class="home-chart-wrap"><canvas id="homeShiftChart"></canvas></div>
+      <div class="home-card-foot" id="homeShiftFoot">—</div>
+    </article>
+
+    <article class="home-card home-card-full home-kpi-score-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Điểm KPI theo tuần</h3>
+          <p>Phân tích điểm KPI, top nhân sự và chỉ số thành phần</p>
+        </div>
+        <button class="home-arrow" type="button" data-home-go="devices:scoring" title="Mở màn hình chấm điểm">➜</button>
+      </div>
+
+      <div class="home-kpi-score-layout">
+        <div class="home-chart-wrap home-kpi-score-chart">
+          <canvas id="homeKpiScoreChart"></canvas>
+        </div>
+
+        <div class="home-kpi-score-panel">
+          <div class="home-mini-grid" id="homeKpiScoreMini">
+            <div class="home-mini-card">Đang tải...</div>
+          </div>
+
+          <div class="home-kpi-score-block">
+            <div class="home-kpi-score-title">Phân nhóm điểm</div>
+            <div class="home-score-buckets" id="homeKpiScoreBuckets"></div>
+          </div>
+
+          <div class="home-kpi-score-block">
+            <div class="home-kpi-score-title">Top nhân sự</div>
+            <div class="home-score-rank-list" id="homeKpiScoreRank"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-kpi-score-components" id="homeKpiScoreComponents"></div>
+      <div class="home-card-foot" id="homeKpiScoreFoot">—</div>
+    </article>
+
+    <article class="home-card home-quick-card">
+      <div class="home-card-head">
+        <div>
+          <h3>Đi nhanh</h3>
+          <p>Các màn hình hay dùng</p>
+        </div>
+      </div>
+      <div class="home-quick-grid" id="homeQuickActions"></div>
+    </article>
+  </section>
+</div>

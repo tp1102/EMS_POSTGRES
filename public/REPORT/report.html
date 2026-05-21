@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Report</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="stylesheet" href="/public/REPORT/report.css">
+  <link rel="stylesheet" href="/public/REPORT/report-weekly.css">
+</head>
+
+<body>
+  <div class="rep-wrap">
+    <!-- TOPBAR -->
+    <section class="rep-topbar">
+      <header class="rep-hero">
+        <div class="rep-title">
+          <h1>Báo cáo</h1>
+        </div>
+
+        <div class="rep-filters">
+          <div class="rep-field" id="repDayDateField">
+            <label for="repDate">Ngày</label>
+            <input id="repDate" type="date" />
+          </div>
+
+          <!-- Week picker (show when tab Tuần) -->
+          <div class="repw-weekpicker" id="repWeekControls" style="display:none;">
+            <button class="repw-wbtn" id="repWeekPrev" type="button" aria-label="Tuần trước">‹</button>
+
+            <div class="repw-winfo">
+              <div class="repw-wtitle">Tuần bắt đầu: <span id="repWeekStartText">—</span></div>
+              <div class="repw-wrange" id="repWeekRange">—</div>
+            </div>
+
+            <button class="repw-wbtn" id="repWeekNext" type="button" aria-label="Tuần sau">›</button>
+
+            <!-- hidden for JS compatibility -->
+            <span id="repWeekLabel" style="display:none;"></span>
+            <input id="repWeekAnchor" type="date" style="display:none;" />
+          </div>
+
+          <div class="rep-field" id="repSupervisorField" style="display:none;">
+            <label for="repSupervisor">Giám sát</label>
+            <select id="repSupervisor"></select>
+          </div>
+
+          <div class="rep-actions" id="repDayActions">
+            <button class="rep-btn" id="repReload" type="button">Tải lại</button>
+            <button class="rep-btn primary" id="repSave" type="button">Lưu</button>
+            <button class="rep-btn" id="repExport" type="button">Xuất báo cáo</button>
+            <button class="rep-btn" id="repRcfaReportDay" type="button">RCFA Report</button>
+          </div>
+
+          <div class="rep-actions" id="repWeekActions" style="display:none;">
+            <button class="rep-btn" id="repWeekReload" type="button">Tải lại</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cards (Ngày / Tuần / Tháng / Quý) -->
+      <div class="rep-cards">
+        <button class="rep-cardtab is-active" id="tabDay" type="button">
+          <div class="t">Ngày</div>
+          <div class="s">Daily report</div>
+        </button>
+        <button class="rep-cardtab" id="tabWeek" type="button">
+          <div class="t">Tuần</div>
+          <div class="s">Weekly report</div>
+        </button>
+        <!-- 
+        <button class="rep-cardtab" id="tabMonth" type="button" disabled>
+          <div class="t">Tháng</div>
+          <div class="s">(Sắp có)</div>
+        </button>
+        <button class="rep-cardtab" id="tabQuarter" type="button" disabled>
+          <div class="t">Quý</div>
+          <div class="s">(Sắp có)</div>
+        </button> -->
+      </div>
+    </section>
+
+    <!-- CONTENT: DAY -->
+    <section class="rep-stack" id="repDayView">
+      <section class="rep-panel">
+        <div class="rep-panelhead">
+          <div>
+            <h3>LE &amp; EPL theo Line</h3>
+            <p class="rep-sub">Nhập LE/EPL cho các line bạn quản lý. Bên phải là đồ thị tổng hợp.</p>
+          </div>
+          <div class="rep-badges">
+            <span class="rep-badge" id="repMeta">—</span>
+          </div>
+        </div>
+
+        <div class="rep-grid-2">
+          <!-- Table -->
+          <div class="rep-box rep-box--leepl-table">
+            <div class="rep-tablewrap">
+              <table class="rep-table">
+                <thead>
+                  <tr>
+                    <th style="width:90px;">Line</th>
+                    <th style="width:140px;">LE (%)</th>
+                    <th style="width:140px;">EPL</th>
+                    <th style="width:120px;">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="repLeEplBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="rep-box rep-box--leepl-chart">
+            <div class="rep-charthead">
+              <div class="rep-charttitle">Đồ thị LE / EPL</div>
+              <div class="rep-chartnote" id="repChartNote">—</div>
+            </div>
+            <div class="rep-chart-scroll">
+              <canvas id="repLeEplChart"></canvas>
+            </div>
+            <!-- Jobs inside chart box -->
+
+          </div>
+        </div>
+        <div class="rep-chartjobs">
+          <div class="rep-box rep-box--daily rep-box--compact">
+            <div class="rep-listhead">
+              <div>
+                <div class="rep-listtitle">Daily job</div>
+                <div class="rep-listsub" id="repDailyMeta">—</div>
+              </div>
+              <div class="rep-miniDonut" id="repDailyDonut" title="Done vs Open"></div>
+            </div>
+
+            <div class="rep-addrow">
+              <input id="repDailyNew" class="rep-input" placeholder="Nhập daily job…" />
+              <button class="rep-btn" id="repDailyAdd" type="button">+ Thêm</button>
+            </div>
+
+            <div class="rep-list" id="repDailyList"></div>
+          </div>
+
+          <div class="rep-box rep-box--key rep-box--compact">
+            <div class="rep-listhead">
+              <div>
+                <div class="rep-listtitle">Key job</div>
+                <div class="rep-listsub" id="repKeyMeta">—</div>
+              </div>
+              <div class="rep-miniDonut" id="repKeyDonut" title="Done vs Open"></div>
+            </div>
+
+            <div class="rep-addrow">
+              <input id="repKeyNew" class="rep-input" placeholder="Nhập key job…" />
+              <button class="rep-btn" id="repKeyAdd" type="button">+ Thêm</button>
+            </div>
+
+            <div class="rep-list" id="repKeyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rep-panel">
+        <div class="rep-panelhead">
+          <div>
+            <h3>Giải trình LE không đạt</h3>
+            <p class="rep-sub">Điền lý do giải trình cho các line (nếu LE thấp).</p>
+          </div>
+
+          <div class="rep-badges">
+            <span class="rep-badge" id="repExplainAutoState">Đã lưu</span>
+          </div>
+        </div>
+
+        <div class="rep-box rep-box--explain">
+          <div class="rep-tablewrap">
+            <table class="rep-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Line</th>
+                  <th style="width:140px;">Máy</th>
+                  <th>Lý do giải trình</th>
+                  <th style="width:160px;">Tổng TG dừng (phút)</th>
+                  <th style="width:120px;">Tần suất</th>
+                  <th>Hành động</th>
+                  <th>Giải pháp phòng ngừa</th>
+                  <th style="width:150px;"></th>
+                </tr>
+              </thead>
+
+              <tbody id="repExplainBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- CONTENT: WEEK -->
+    <section class="rep-stack" id="repWeekView" style="display:none;">
+      <section class="rep-panel">
+        <div class="rep-panelhead repw-head">
+          <div>
+            <h3>Weekly Dashboard</h3>
+            <p class="rep-sub">Chọn tuần bằng nút tiến/lùi hoặc click trong danh sách. Tổng hợp tự động từ dữ liệu nhập
+              theo từng ngày.</p>
+          </div>
+          <div class="rep-badges">
+            <span class="rep-badge" id="repWeekMeta">—</span>
+          </div>
+        </div>
+
+        <div class="repw-layout">
+          <aside class="repw-side">
+            <div class="rep-box repw-weeknav" id="repWeekNav">
+              <div class="repw-weeknavHead">
+                <div>
+                  <div class="t">Chọn tuần</div>
+                  <div class="s">Click để xem</div>
+                </div>
+                <div class="repw-weeknavBtns">
+                  <button class="rep-btn repw-navbtn" id="repWeekDown" type="button" title="Tuần trước">‹</button>
+                  <button class="rep-btn repw-navbtn" id="repWeekUp" type="button" title="Tuần sau">›</button>
+                </div>
+              </div>
+              <div class="repw-weeklist" id="repWeekList"></div>
+            </div>
+
+            <div class="rep-box repw-mini">
+              <div class="repw-miniTitle">Top issues</div>
+              <div class="repw-miniSub">Top lý do & line</div>
+              <div class="repw-miniList" id="repTopReasons"></div>
+            </div>
+          </aside>
+
+          <main class="repw-main">
+            <div class="repw-kpis" id="repWeekKpis">
+              <div class="repw-kpi">
+                <div class="t">LE TB</div>
+                <div class="v" id="kpiAvgLe">—</div>
+                <div class="s">avg tuần</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">EPL TB</div>
+                <div class="v" id="kpiAvgEpl">—</div>
+                <div class="s">avg tuần</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Line sản xuất</div>
+                <div class="v" id="kpiProducing">—</div>
+                <div class="s">total tuần</div>
+              </div>
+              <div class="repw-kpi warn">
+                <div class="t">Line không đạt</div>
+                <div class="v" id="kpiFail">—</div>
+                <div class="s">LE dưới ngưỡng</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Downtime</div>
+                <div class="v" id="kpiDowntime">—</div>
+                <div class="s">phút (sum)</div>
+              </div>
+              <div class="repw-kpi">
+                <div class="t">Tần suất</div>
+                <div class="v" id="kpiFreq">—</div>
+                <div class="s">sum</div>
+              </div>
+            </div>
+
+            <div class="repw-charts">
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Trend LE / EPL theo ngày</div>
+                    <div class="repw-cardSub">Mon → Sun</div>
+                  </div>
+                  <div class="repw-chip" id="repTrendNote">—</div>
+                </div>
+                <div class="repw-canvasWrap"><canvas id="repWeekTrendChart"></canvas></div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Downtime theo ngày</div>
+                    <div class="repw-cardSub">Tổng stopMinutes</div>
+                  </div>
+                  <div class="repw-chip" id="repDownNote">—</div>
+                </div>
+                <div class="repw-canvasWrap"><canvas id="repWeekDownChart"></canvas></div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Line không đạt theo ngày</div>
+                    <div class="repw-cardSub">Count fail (LE &lt; ngưỡng)</div>
+                  </div>
+                  <div class="repw-chip" id="repFailNote">—</div>
+                </div>
+                <div class="repw-canvasWrap"><canvas id="repWeekFailChart"></canvas></div>
+              </div>
+
+              <div class="rep-box repw-card">
+                <div class="repw-cardHead">
+                  <div>
+                    <div class="repw-cardTitle">Top line (tuần)</div>
+                    <div class="repw-cardSub">Worst LE + Downtime</div>
+                  </div>
+                </div>
+                <div class="repw-tableWrap">
+                  <table class="rep-table repw-table">
+                    <thead>
+                      <tr>
+                        <th style="width:90px;">Line</th>
+                        <th style="width:120px;">LE TB</th>
+                        <th style="width:120px;">EPL TB</th>
+                        <th style="width:140px;">Downtime</th>
+                        <th style="width:110px;">Fail days</th>
+                      </tr>
+                    </thead>
+                    <tbody id="repTopLinesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+    </section>
+
+    <!-- EXPORT MODAL -->
+    <div class="rep-modal" id="repExportModal" aria-hidden="true">
+      <div class="rep-modal__backdrop" id="repExportBackdrop"></div>
+      <div class="rep-modal__panel" role="dialog" aria-modal="true" aria-label="Xuất báo cáo">
+        <div class="rep-modal__head">
+          <div>
+            <div class="rep-modal__title">Xuất báo cáo</div>
+            <div class="rep-modal__sub">Chọn khổ giấy và thêm hình ảnh cho từng line (chỉ dùng khi xuất, không lưu).
+            </div>
+          </div>
+          <button class="rep-iconbtn" id="repExportClose" type="button" title="Đóng">✕</button>
+        </div>
+
+        <div class="rep-modal__body">
+          <div class="rep-exportRow">
+            <div class="rep-exportLabel">Khổ giấy</div>
+            <div class="rep-exportSize">
+              <label class="rep-radio"><input type="radio" name="repPaper" value="A4" checked> A4</label>
+              <label class="rep-radio"><input type="radio" name="repPaper" value="A3"> A3</label>
+            </div>
+          </div>
+
+          <div class="rep-exportRow">
+            <div class="rep-exportLabel">Hình ảnh theo line</div>
+            <div class="rep-exportImgs" id="repExportImgs"></div>
+          </div>
+
+          <!-- PREVIEW -->
+          <div class="rep-exportRow">
+            <div class="rep-exportLabel">Xem trước</div>
+            <div>
+              <div class="rep-previewWrap" id="repPreviewWrap">
+                <iframe id="repPreviewFrame" class="rep-previewFrame" title="Xem trước báo cáo"></iframe>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="rep-modal__foot">
+          <button class="rep-btn" id="repExportCancel" type="button">Hủy</button>
+          <button class="rep-btn primary" id="repExportDo" type="button">Xuất</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rep-toast" id="repToast" aria-live="polite"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="/public/REPORT/report.js" defer></script>
+  <script src="/public/REPORT/report-weekly.js" defer></script>
+</body>
+
+</html>
